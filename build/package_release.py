@@ -2,8 +2,8 @@
 """Release & KDE Store Packager for Alistair KDE Plasma 6 Theme.
 
 Builds, validates, and bundles:
-  1. `release/kde-store/*.tar.gz` -> Stable versionless category archives for store.kde.org
-     & permanent `releases/latest/download/<archive>` GitHub URLs
+  1. `release/kde-store/*-v<version>.tgz` -> Pling-safe single-extension `.tgz` category archives
+     (avoids Pling's duplicate-name `.tar-<timestamp>.gz` bug that breaks `kpackagetool6`)
   2. `release/alistair-kde-v<version>.tar.gz` -> Complete GitHub Release bundle (with install.sh / uninstall.sh)
   3. `release/SHA256SUMS.txt` -> Checksums for every release archive
   4. `release/kde-store-manifest.json` -> Mapping of every archive to its KDE Store product URL
@@ -74,23 +74,23 @@ def main() -> int:
             }
         )
 
-    # --- KDE Store individual category archives (stable filenames for GitHub latest/download URLs) ---
+    # --- KDE Store individual category archives (versioned .tgz: single dot avoids Pling .tar-TS.gz mangling) ---
     for key in ("graphite", "moss"):
         lnf_id = f"org.alistair.{key}"
         add_store_pkg(
-            f"alistair-global-theme-{key}.tar.gz",
+            f"alistair-global-theme-{key}-v{ver}.tgz",
             [(DIST_DIR / "plasma" / "look-and-feel" / lnf_id, lnf_id)],
             flavor_store.get(key, {}).get("globalTheme"),
         )
 
     add_store_pkg(
-        "alistair-plasma-style.tar.gz",
+        f"alistair-plasma-style-v{ver}.tgz",
         [(DIST_DIR / "plasma" / "desktoptheme" / "alistair", "alistair")],
         kde_store.get("plasmaStyle"),
     )
 
     add_store_pkg(
-        "alistair-color-schemes.tar.gz",
+        f"alistair-color-schemes-v{ver}.tgz",
         [
             (DIST_DIR / "color-schemes" / "AlistairGraphite.colors", "AlistairGraphite.colors"),
             (DIST_DIR / "color-schemes" / "AlistairMoss.colors", "AlistairMoss.colors"),
@@ -101,7 +101,7 @@ def main() -> int:
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
         add_store_pkg(
-            f"alistair-aurorae-{key}.tar.gz",
+            f"alistair-aurorae-{key}-v{ver}.tgz",
             [(DIST_DIR / "aurorae" / "themes" / kebab, kebab)],
             flavor_store.get(key, {}).get("aurorae"),
         )
@@ -109,14 +109,14 @@ def main() -> int:
     for key in ("graphite", "moss"):
         ic_id = f"Alistair-{key.capitalize()}"
         add_store_pkg(
-            f"alistair-icons-{key}.tar.gz",
+            f"alistair-icons-{key}-v{ver}.tgz",
             [(DIST_DIR / "icons" / ic_id, ic_id)],
             flavor_store.get(key, {}).get("icons"),
         )
 
     for key, flavor_id in (("graphite", "AlistairGraphite"), ("moss", "AlistairMoss")):
         add_store_pkg(
-            f"alistair-wallpaper-{key}.tar.gz",
+            f"alistair-wallpaper-{key}-v{ver}.tgz",
             [(DIST_DIR / "wallpapers" / flavor_id, flavor_id)],
             flavor_store.get(key, {}).get("wallpaper"),
         )
@@ -124,13 +124,13 @@ def main() -> int:
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
         add_store_pkg(
-            f"alistair-sddm-{key}.tar.gz",
+            f"alistair-sddm-{key}-v{ver}.tgz",
             [(DIST_DIR / "sddm" / "themes" / kebab, kebab)],
             flavor_store.get(key, {}).get("sddm"),
         )
 
     add_store_pkg(
-        "alistair-konsole.tar.gz",
+        f"alistair-konsole-v{ver}.tgz",
         [(DIST_DIR / "konsole", "konsole")],
         kde_store.get("konsole"),
     )
@@ -138,7 +138,7 @@ def main() -> int:
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
         add_store_pkg(
-            f"alistair-yakuake-{key}.tar.gz",
+            f"alistair-yakuake-{key}-v{ver}.tgz",
             [(DIST_DIR / "yakuake" / "skins" / kebab, kebab)],
             flavor_store.get(key, {}).get("yakuake"),
         )

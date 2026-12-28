@@ -88,6 +88,6 @@ jobs:
           generate_release_notes: true
           files: |
             release/alistair-kde-*.tar.gz
-            release/kde-store/*.tar.gz
+            release/kde-store/*.tgz
             release/SHA256SUMS.txt
             release/kde-store-manifest.json

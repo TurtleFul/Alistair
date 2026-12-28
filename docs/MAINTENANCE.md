@@ -68,7 +68,7 @@ Whenever a new Plasma minor/major release lands (e.g., Plasma 6.9, 6.10, or 7.0)
 2. In GitHub → **Actions → Build, Validate & Release Alistair → Run workflow**, enter the new version (e.g. `0.2.0`), and click **Run workflow**.
    - CI automatically updates `tokens/tokens.json`, validates all WCAG & SVG gates, commits `Release v0.2.0`, pushes tag `v0.2.0`, and publishes a **GitHub Release** containing:
      - `alistair-kde-v0.2.0.tar.gz` (full suite bundle)
-     - All 15 individual KDE Store archives with stable names (`alistair-global-theme-graphite.tar.gz`, `alistair-plasma-style.tar.gz`, etc.)
+     - All 15 individual KDE Store archives as versioned `.tgz` files (`alistair-global-theme-graphite-v0.2.0.tgz`, `alistair-plasma-style-v0.2.0.tgz`, etc. — single-dot `.tgz` prevents Pling's duplicate-filename `.tar-<timestamp>.gz` bug that breaks `kpackagetool6`)
      - `SHA256SUMS.txt` and `kde-store-manifest.json`
 3. *(Or release locally from terminal:)* bump `meta.version` in `tokens/tokens.json`, commit to `main`, and run `git tag v0.2.0 && git push origin main --tags`.
 
