@@ -714,7 +714,21 @@ def emit_global_themes(tokens: dict[str, Any], dist_dir: Path, root_dir: Path) -
         (lnf_contents / "previews").mkdir(parents=True, exist_ok=True)
         (lnf_contents / "splash" / "images").mkdir(parents=True, exist_ok=True)
 
-        lnf_meta = {
+        kde_store = meta.get("kdeStore", {})
+        flavor_store = kde_store.get("flavors", {}).get(key, {})
+        kns_deps: list[str] = []
+        if kde_store.get("colorSchemes"):
+            kns_deps.append(f"kns://colorschemes.knsrc/api.kde-look.org/{kde_store['colorSchemes']}")
+        if kde_store.get("plasmaStyle"):
+            kns_deps.append(f"kns://plasma-themes.knsrc/api.kde-look.org/{kde_store['plasmaStyle']}")
+        if flavor_store.get("aurorae"):
+            kns_deps.append(f"kns://window-decorations.knsrc/api.kde-look.org/{flavor_store['aurorae']}")
+        if flavor_store.get("icons"):
+            kns_deps.append(f"kns://icons.knsrc/api.kde-look.org/{flavor_store['icons']}")
+        if flavor_store.get("wallpaper"):
+            kns_deps.append(f"kns://wallpaper.knsrc/api.kde-look.org/{flavor_store['wallpaper']}")
+
+        lnf_meta: dict[str, Any] = {
             "KPackageStructure": "Plasma/LookAndFeel",
             "KPlugin": {
                 "Authors": [{"Name": author}],
@@ -729,6 +743,8 @@ def emit_global_themes(tokens: dict[str, Any], dist_dir: Path, root_dir: Path) -
             },
             "X-Plasma-APIVersion": "2",
         }
+        if kns_deps:
+            lnf_meta["X-KPackage-Dependencies"] = kns_deps
         lnf_meta_path = lnf_dir / "metadata.json"
         lnf_meta_path.write_text(json.dumps(lnf_meta, indent=2) + "\n", encoding="utf-8")
         written.append(lnf_meta_path)
@@ -775,12 +791,17 @@ DefaultProfile={flavor_id}.profile
         shutil.copy2(logo_src, splash_logo_dst)
         written.append(splash_logo_dst)
 
-        # Desktop & Splash preview thumbnails
+        # Desktop & Splash preview thumbnails (prefer real Plasma 6 desktop screenshots when present)
         preview_png = lnf_contents / "previews" / "preview.png"
         preview_jpg = lnf_contents / "previews" / "fullscreenpreview.jpg"
         splash_png = lnf_contents / "previews" / "splash.png"
-        preview_png.write_bytes(_render_desktop_preview(flavor))
-        _write_jpeg_from_png(preview_png, preview_jpg)
+        real_shot = root_dir / "docs" / "screenshots" / f"{key}.png"
+        if real_shot.exists():
+            shutil.copy2(real_shot, preview_png)
+            _write_jpeg_from_png(real_shot, preview_jpg)
+        else:
+            preview_png.write_bytes(_render_desktop_preview(flavor))
+            _write_jpeg_from_png(preview_png, preview_jpg)
         splash_png.write_bytes(_render_splash_preview(flavor))
         written.extend([preview_png, preview_jpg, splash_png])
 

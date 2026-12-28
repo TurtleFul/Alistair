@@ -20,7 +20,23 @@ window.ALISTAIR_TOKENS = {
     },
     "defaultCursorTheme": "breeze_cursors",
     "logoVariant": "horns-hex-ring",
-    "figmaFile": "https://www.figma.com/design/xrrJMBZcf8R1yuCOVVKzXx"
+    "figmaFile": "https://www.figma.com/design/xrrJMBZcf8R1yuCOVVKzXx",
+    "kdeStore": {
+      "colorSchemes": "2385623",
+      "plasmaStyle": "2385626",
+      "flavors": {
+        "graphite": {
+          "aurorae": "2385632",
+          "icons": "2385625",
+          "wallpaper": "2385628"
+        },
+        "moss": {
+          "aurorae": "2385633",
+          "icons": "2385627",
+          "wallpaper": "2385629"
+        }
+      }
+    }
   },
   "geometry": {
     "radius": {
