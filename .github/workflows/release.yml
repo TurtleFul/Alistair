@@ -6,6 +6,12 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Optional version to bump, tag, and publish as a GitHub Release (e.g. 0.2.0). Leave empty for CI build only."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -16,18 +22,56 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Build & validate Alistair theme packages
+      - name: Bump version & create tag (manual release dispatch)
+        id: manual_release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
+        env:
+          NEW_VER: ${{ inputs.release_version }}
         run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          ver = os.environ["NEW_VER"].lstrip("v").strip()
+          if not re.fullmatch(r"\d+\.\d+\.\d+", ver):
+              raise SystemExit(f"Invalid semantic version: {ver!r} (expected X.Y.Z)")
+          p = Path("tokens/tokens.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["meta"]["version"] = ver
+          p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          PY
           python3 build/generate.py
           python3 build/validate.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          VER="${NEW_VER#v}"
+          git add tokens/tokens.json docs/preview/tokens-data.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Release v${VER}"
+            git push origin HEAD:main
+          fi
+          git tag -f "v${VER}"
+          git push origin "v${VER}"
+          echo "tag=v${VER}" >> "$GITHUB_OUTPUT"
 
-      - name: Package release & KDE Store archives
+      - name: Verify tag matches tokens.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          TOKEN_VER="$(python3 -c 'import json; print(json.load(open("tokens/tokens.json"))["meta"]["version"])')"
+          if [[ "$TAG_VER" != "$TOKEN_VER" ]]; then
+            echo "ERROR: Tag v${TAG_VER} does not match tokens/tokens.json meta.version (${TOKEN_VER})." >&2
+            exit 1
+          fi
+
+      - name: Build, validate & package release archives
         run: python3 build/package_release.py
 
       - name: Upload build artifacts
@@ -36,11 +80,14 @@ jobs:
           name: alistair-release-archives
           path: release/
 
-      - name: Publish GitHub Release on version tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_version != '')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.manual_release.outputs.tag || github.ref_name }}
           generate_release_notes: true
           files: |
             release/alistair-kde-*.tar.gz
             release/kde-store/*.tar.gz
+            release/SHA256SUMS.txt
+            release/kde-store-manifest.json

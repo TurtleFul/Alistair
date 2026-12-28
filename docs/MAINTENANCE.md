@@ -61,21 +61,21 @@ Whenever a new Plasma minor/major release lands (e.g., Plasma 6.9, 6.10, or 7.0)
 
 ---
 
-## 4. Publishing to KDE Store (`store.kde.org`) & GitHub Releases
+## 4. Releasing Updates (GitHub Actions CI + KDE Store)
 
-1. Bump `meta.version` in `tokens/tokens.json`.
-2. Generate all release archives:
-   ```bash
-   python3 build/package_release.py
-   ```
-3. Upload the individual archives from `release/kde-store/` to their matching **store.kde.org** categories:
-   - `alistair-color-schemes-*.tar.gz` → **Plasma Color Schemes**
-   - `alistair-plasma-style-*.tar.gz` → **Plasma Styles**
-   - `alistair-aurorae-{graphite,moss}-*.tar.gz` → **Window Decorations**
-   - `alistair-icons-{graphite,moss}-*.tar.gz` → **Full Icon Themes** *(list `Papirus-Dark` as recommended companion)*
-   - `alistair-wallpaper-{graphite,moss}-*.tar.gz` → **Wallpapers**
-   - `alistair-sddm-{graphite,moss}-*.tar.gz` → **SDDM Login Themes**
-   - `alistair-konsole-*.tar.gz` → **Konsole Color Schemes**
-   - `alistair-yakuake-{graphite,moss}-*.tar.gz` → **Yakuake Skins**
-4. Finally, upload `alistair-global-theme-{graphite,moss}-*.tar.gz` to **Global Themes** and link the above product IDs as **Dependencies** on `store.kde.org` (`kns://` links) so clicking **Install** inside **System Settings → Get New Global Themes** pulls the full Alistair suite automatically.
-5. Attach `release/alistair-kde-v<version>.tar.gz` to the corresponding **GitHub Release** for users who prefer `./install.sh` (including GTK3/4 CSS, Kate themes, Ghostty, Kitty, Alacritty, and Tmux).
+### One-Click Release via GitHub Actions (Recommended)
+1. Push your changes to `main` (every push automatically runs `build/generate.py`, `build/validate.py`, and `build/package_release.py` in CI).
+2. In GitHub → **Actions → Build, Validate & Release Alistair → Run workflow**, enter the new version (e.g. `0.2.0`), and click **Run workflow**.
+   - CI automatically updates `tokens/tokens.json`, validates all WCAG & SVG gates, commits `Release v0.2.0`, pushes tag `v0.2.0`, and publishes a **GitHub Release** containing:
+     - `alistair-kde-v0.2.0.tar.gz` (full suite bundle)
+     - All 15 individual KDE Store archives with stable names (`alistair-global-theme-graphite.tar.gz`, `alistair-plasma-style.tar.gz`, etc.)
+     - `SHA256SUMS.txt` and `kde-store-manifest.json`
+3. *(Or release locally from terminal:)* bump `meta.version` in `tokens/tokens.json`, commit to `main`, and run `git tag v0.2.0 && git push origin main --tags`.
+
+### Updating KDE Store (`store.kde.org`)
+OpenDesktop / Pling does not currently provide an official public CI upload API, so there are two clean workflows:
+- **Zero-touch latest downloads (`Add URL`):** Because every GitHub Release publishes stable asset filenames under `https://github.com/andrifann/Alistair/releases/latest/download/<archive>.tar.gz`, linking those permanent URLs in each product's **Files → Add URL** modal automatically serves the newest GitHub Release to fresh installs without re-uploading files.
+- **Triggering System Settings "Update available" notifications:** When you want existing KDE Store users to see an update badge in **System Settings → Get New...**, upload only the changed tarball(s) from the GitHub Release (or bump the product version on `opendesktop.org/u/TurtleFul/products`). Thanks to Alistair's modular split, if you only tweaked colors you only need to touch `alistair-color-schemes.tar.gz` (`p/2385623`).
+
+### KDE Store Product Registry
+All 15 product IDs are tracked in `tokens/tokens.json` (`meta.kdeStore`), and `build/emit_global_theme.py` automatically wires the 5 core `X-KPackage-Dependencies` (`kns://...`) into both Global Themes.

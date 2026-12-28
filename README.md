@@ -83,7 +83,11 @@ Then open **System Settings → Colors & Themes → Global Theme** to switch fre
 
 #### Option B — From KDE Store
 
-Open **System Settings → Colors & Themes → Global Theme → Get New...**, search for **Alistair Graphite** or **Alistair Moss**, and click **Install**.
+Open **System Settings → Colors & Themes → Global Theme → Get New...**, search for **Alistair Graphite** or **Alistair Moss**, and click **Install** — or visit the KDE Store pages directly:
+
+- **Global Themes:** [Alistair Graphite](https://store.kde.org/p/2385637/) · [Alistair Moss](https://store.kde.org/p/2385638/) *(automatically installs the matching Color Scheme, Plasma Style, Aurorae decoration, Icon overlay, Wallpaper & Splash Screen)*
+- **SDDM Login Themes:** [Alistair Graphite SDDM](https://store.kde.org/p/2385642/) · [Alistair Moss SDDM](https://store.kde.org/p/2385643/)
+- **Terminal Extras:** [Konsole Color Schemes](https://store.kde.org/p/2385641/) · [Yakuake Graphite](https://store.kde.org/p/2385639/) · [Yakuake Moss](https://store.kde.org/p/2385640/)
 
 ### 3. Activating Terminal & Editor Extras
 

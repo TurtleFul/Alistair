@@ -2,12 +2,16 @@
 """Release & KDE Store Packager for Alistair KDE Plasma 6 Theme.
 
 Builds, validates, and bundles:
-  1. `release/kde-store/*.tar.gz` -> Individual category archives ready for store.kde.org / pling.com
-  2. `release/alistair-kde-v<version>.tar.gz` -> Complete GitHub Release tarball (with install.sh / uninstall.sh)
+  1. `release/kde-store/*.tar.gz` -> Stable versionless category archives for store.kde.org
+     & permanent `releases/latest/download/<archive>` GitHub URLs
+  2. `release/alistair-kde-v<version>.tar.gz` -> Complete GitHub Release bundle (with install.sh / uninstall.sh)
+  3. `release/SHA256SUMS.txt` -> Checksums for every release archive
+  4. `release/kde-store-manifest.json` -> Mapping of every archive to its KDE Store product URL
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -19,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKENS_PATH = ROOT / "tokens" / "tokens.json"
 DIST_DIR = ROOT / "dist"
 RELEASE_DIR = ROOT / "release"
+GITHUB_REPO = "andrifann/Alistair"
 
 
 def _make_tarball(out_path: Path, entries: list[tuple[Path, str]]) -> Path:
@@ -30,6 +35,14 @@ def _make_tarball(out_path: Path, entries: list[tuple[Path, str]]) -> Path:
     return out_path
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def main() -> int:
     # 1. Deterministic build + full validation gate
     subprocess.run([sys.executable, str(ROOT / "build" / "generate.py")], check=True)
@@ -37,6 +50,8 @@ def main() -> int:
 
     tokens = json.loads(TOKENS_PATH.read_text(encoding="utf-8"))
     ver = tokens["meta"]["version"]
+    kde_store = tokens["meta"].get("kdeStore", {})
+    flavor_store = kde_store.get("flavors", {})
 
     if RELEASE_DIR.exists():
         shutil.rmtree(RELEASE_DIR)
@@ -44,92 +59,88 @@ def main() -> int:
     store_dir.mkdir(parents=True, exist_ok=True)
 
     archives: list[Path] = []
+    manifest: list[dict[str, str]] = []
 
-    # --- KDE Store individual category archives ---
-    # Global Themes (Look & Feel)
+    def add_store_pkg(filename: str, entries: list[tuple[Path, str]], product_id: str | None) -> None:
+        out = _make_tarball(store_dir / filename, entries)
+        archives.append(out)
+        manifest.append(
+            {
+                "archive": filename,
+                "version": ver,
+                "kdeStoreId": product_id or "",
+                "kdeStoreUrl": f"https://store.kde.org/p/{product_id}/" if product_id else "",
+                "githubLatestUrl": f"https://github.com/{GITHUB_REPO}/releases/latest/download/{filename}",
+            }
+        )
+
+    # --- KDE Store individual category archives (stable filenames for GitHub latest/download URLs) ---
     for key in ("graphite", "moss"):
         lnf_id = f"org.alistair.{key}"
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-global-theme-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "plasma" / "look-and-feel" / lnf_id, lnf_id)],
-            )
+        add_store_pkg(
+            f"alistair-global-theme-{key}.tar.gz",
+            [(DIST_DIR / "plasma" / "look-and-feel" / lnf_id, lnf_id)],
+            flavor_store.get(key, {}).get("globalTheme"),
         )
 
-    # Plasma Desktop Theme
-    archives.append(
-        _make_tarball(
-            store_dir / f"alistair-plasma-style-v{ver}.tar.gz",
-            [(DIST_DIR / "plasma" / "desktoptheme" / "alistair", "alistair")],
-        )
+    add_store_pkg(
+        "alistair-plasma-style.tar.gz",
+        [(DIST_DIR / "plasma" / "desktoptheme" / "alistair", "alistair")],
+        kde_store.get("plasmaStyle"),
     )
 
-    # Color Schemes
-    archives.append(
-        _make_tarball(
-            store_dir / f"alistair-color-schemes-v{ver}.tar.gz",
-            [
-                (DIST_DIR / "color-schemes" / "AlistairGraphite.colors", "AlistairGraphite.colors"),
-                (DIST_DIR / "color-schemes" / "AlistairMoss.colors", "AlistairMoss.colors"),
-            ],
-        )
+    add_store_pkg(
+        "alistair-color-schemes.tar.gz",
+        [
+            (DIST_DIR / "color-schemes" / "AlistairGraphite.colors", "AlistairGraphite.colors"),
+            (DIST_DIR / "color-schemes" / "AlistairMoss.colors", "AlistairMoss.colors"),
+        ],
+        kde_store.get("colorSchemes"),
     )
 
-    # Aurorae Window Decorations
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-aurorae-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "aurorae" / "themes" / kebab, kebab)],
-            )
+        add_store_pkg(
+            f"alistair-aurorae-{key}.tar.gz",
+            [(DIST_DIR / "aurorae" / "themes" / kebab, kebab)],
+            flavor_store.get(key, {}).get("aurorae"),
         )
 
-    # Self-contained Icon Overlay Themes
     for key in ("graphite", "moss"):
         ic_id = f"Alistair-{key.capitalize()}"
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-icons-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "icons" / ic_id, ic_id)],
-            )
+        add_store_pkg(
+            f"alistair-icons-{key}.tar.gz",
+            [(DIST_DIR / "icons" / ic_id, ic_id)],
+            flavor_store.get(key, {}).get("icons"),
         )
 
-    # Wallpapers
     for key, flavor_id in (("graphite", "AlistairGraphite"), ("moss", "AlistairMoss")):
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-wallpaper-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "wallpapers" / flavor_id, flavor_id)],
-            )
+        add_store_pkg(
+            f"alistair-wallpaper-{key}.tar.gz",
+            [(DIST_DIR / "wallpapers" / flavor_id, flavor_id)],
+            flavor_store.get(key, {}).get("wallpaper"),
         )
 
-    # SDDM Qt6 Login Themes
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-sddm-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "sddm" / "themes" / kebab, kebab)],
-            )
+        add_store_pkg(
+            f"alistair-sddm-{key}.tar.gz",
+            [(DIST_DIR / "sddm" / "themes" / kebab, kebab)],
+            flavor_store.get(key, {}).get("sddm"),
         )
 
-    # Konsole Color Schemes & Profiles
-    archives.append(
-        _make_tarball(
-            store_dir / f"alistair-konsole-v{ver}.tar.gz",
-            [(DIST_DIR / "konsole", "konsole")],
-        )
+    add_store_pkg(
+        "alistair-konsole.tar.gz",
+        [(DIST_DIR / "konsole", "konsole")],
+        kde_store.get("konsole"),
     )
 
-    # Yakuake Skins
     for key in ("graphite", "moss"):
         kebab = f"alistair-{key}"
-        archives.append(
-            _make_tarball(
-                store_dir / f"alistair-yakuake-{key}-v{ver}.tar.gz",
-                [(DIST_DIR / "yakuake" / "skins" / kebab, kebab)],
-            )
+        add_store_pkg(
+            f"alistair-yakuake-{key}.tar.gz",
+            [(DIST_DIR / "yakuake" / "skins" / kebab, kebab)],
+            flavor_store.get(key, {}).get("yakuake"),
         )
 
     # --- Full GitHub Release Bundle ---
@@ -144,7 +155,15 @@ def main() -> int:
     ]
     archives.append(_make_tarball(RELEASE_DIR / f"{bundle_root}.tar.gz", bundle_entries))
 
-    print(f"\n✓ Packaged {len(archives)} release archives in {RELEASE_DIR.relative_to(ROOT)}/:")
+    # --- Checksums & KDE Store Manifest ---
+    checksum_lines = [f"{_sha256(a)}  {a.name}" for a in sorted(archives, key=lambda p: p.name)]
+    (RELEASE_DIR / "SHA256SUMS.txt").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+    (RELEASE_DIR / "kde-store-manifest.json").write_text(
+        json.dumps({"version": ver, "packages": manifest}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    print(f"\n✓ Packaged {len(archives)} release archives (+ SHA256SUMS.txt & manifest) in {RELEASE_DIR.relative_to(ROOT)}/:")
     for a in archives:
         size_kb = max(1, a.stat().st_size // 1024)
         print(f"  • {a.relative_to(ROOT)} ({size_kb} KB)")
