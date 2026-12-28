@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alistair — KDE Plasma 6 Design Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-panel: #141417;
+      --bg-header: #1B1B1F;
+      --bg-header-inactive: #17171B;
+      --bg-window: #202026;
+      --bg-window-alt: #1C1C22;
+      --bg-view: #27272E;
+      --bg-view-alt: #222228;
+      --bg-elevated: #303038;
+      --bg-hover: #3A3A44;
+      --bg-tooltip: #19191E;
+      --border-outer: #464654;
+      --border-subtle: #353540;
+      --text-primary: #F4F3F8;
+      --text-secondary: #C8C4D4;
+      --text-disabled: #8E8B9C;
+      --text-on-accent: #FFFFFF;
+      --accent-primary: #A680F7;
+      --accent-tab: #835DD9;
+      --accent-solid: #8557E8;
+      --accent-surface: #3B2D5B;
+      --accent-border: #825BE0;
+      --sem-positive: #6EB684;
+      --sem-positive-bg: #22352A;
+      --sem-neutral: #E4C37C;
+      --sem-neutral-bg: #3A3424;
+      --sem-negative: #E67680;
+      --sem-negative-bg: #382225;
+      --sem-link: #B4A0F7;
+      --sem-visited: #9581D6;
+      --wp-top: #131317;
+      --wp-bottom: #1C1726;
+      --wp-glow1: #6640B8;
+      --wp-glow2: #6EB684;
+      --term-bg: #141417;
+      --term-fg: #F4F3F8;
+      --term-red: #E06B75;
+      --term-green: #6EB684;
+      --term-yellow: #E4C37C;
+      --term-blue: #8AA8F5;
+      --term-magenta: #A680F7;
+      --term-cyan: #78BFC2;
+      --r-xs: 3px;
+      --r-sm: 4px;
+      --r-md: 6px;
+      --bw: 1px;
+      --font-ui: "Noto Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Strip ALL browser native defaults: focus rings, selections, scrollbars */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: var(--accent-surface); color: var(--text-primary); }
+    :focus { outline: none; }
+    :focus-visible { outline: 1px solid var(--accent-primary); outline-offset: 1px; }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-outer) transparent;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-outer);
+      border-radius: var(--r-xs);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+    ::-webkit-scrollbar-corner { background: transparent; }
+
+    body {
+      font-family: var(--font-ui);
+      background: #0B0C10;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+    }
+
+    /* Studio Topbar */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      background: #101218;
+      border-bottom: 1px solid #262A36;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: 6px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 3px;
+      background: var(--accent-primary);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent-primary) 50%, transparent);
+    }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: 0.01em; }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-disabled); }
+
+    .seg-group {
+      display: inline-flex;
+      background: #171A22;
+      border: 1px solid #2B3040;
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .seg-btn.active {
+      background: var(--accent-surface);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .spacer { flex: 1; }
+
+    .wcag-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 10px; border-radius: 5px;
+      background: #171A22; border: 1px solid #2B3040;
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    .wcag-ok { color: var(--sem-positive); }
+    .wcag-warn { color: var(--sem-neutral); }
+
+    /* Main Layout */
+    .studio-body { flex: 1; display: flex; min-height: calc(100vh - 54px); }
+    .canvas-area {
+      flex: 1; padding: 24px; overflow: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 20px;
+    }
+
+    /* Live Tweaker Sidebar */
+    .tweaker {
+      width: 310px; background: #111319; border-left: 1px solid #262A36;
+      padding: 18px 16px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .tweaker.hidden { display: none; }
+    .tweaker h3 {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+      color: var(--accent-primary); text-transform: uppercase;
+    }
+    .tw-group { display: flex; flex-direction: column; gap: 8px; }
+    .tw-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12px; color: var(--text-secondary);
+    }
+    .tw-row input[type="color"] {
+      width: 34px; height: 22px;
+      border: 1px solid var(--border-outer);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+    }
+    .tw-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .tw-row input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+    .tw-hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-disabled); width: 62px; text-align: right; }
+    .tw-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+    /* Desktop Stage */
+    .desktop-stage {
+      width: 100%; max-width: 1280px; height: 740px;
+      position: relative;
+      border-radius: var(--r-md);
+      border: var(--bw) solid var(--border-outer);
+      overflow: hidden;
+      background:
+        radial-gradient(680px circle at 12% 10%, color-mix(in srgb, var(--wp-glow1) 24%, transparent), transparent 65%),
+        radial-gradient(560px circle at 86% 74%, color-mix(in srgb, var(--wp-glow2) 15%, transparent), transparent 62%),
+        linear-gradient(135deg, var(--wp-top), var(--wp-bottom));
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+
+    /* Plasma Panel */
+    .plasma-panel {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      height: 40px;
+      background: var(--bg-panel);
+      border-top: var(--bw) solid var(--border-outer);
+      display: flex; align-items: center; gap: 8px; padding: 0 12px;
+      transition: all 0.16s ease;
+    }
+    .plasma-panel.floating {
+      left: 14px; right: 14px; bottom: 10px;
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-md);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.48);
+    }
+    .launcher-btn {
+      width: 28px; height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--bg-elevated);
+      border: var(--bw) solid var(--border-subtle);
+      display: grid; place-items: center;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .launcher-btn:hover { background: var(--bg-hover); border-color: var(--border-outer); }
+    .launcher-btn.active { background: var(--accent-surface); border-color: var(--accent-border); }
+
+    .task-item {
+      position: relative; height: 28px; padding: 0 11px;
+      border-radius: var(--r-sm);
+      background: var(--bg-header);
+      border: var(--bw) solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      display: inline-flex; align-items: center; gap: 7px;
+      cursor: pointer; overflow: hidden;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .task-item:hover { background: var(--bg-hover); border-color: var(--border-outer); color: var(--text-primary); }
+    .task-item.active {
+      background: var(--accent-surface);
+      border-color: var(--accent-border);
+      color: var(--text-primary); font-weight: 600;
+    }
+    .task-item.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: var(--accent-primary);
+    }
+    .task-item.attention {
+      background: var(--sem-neutral-bg);
+      border-color: var(--sem-neutral);
+      color: var(--sem-neutral);
+    }
+    .task-item.attention::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: var(--sem-neutral);
+    }
+    .tray {
+      display: flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-primary);
+    }
+    .tray-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 26px; padding: 0 7px;
+      border-radius: var(--r-sm);
+      border: var(--bw) solid transparent;
+      background: transparent; color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .tray-btn:hover { background: var(--bg-hover); border-color: var(--border-subtle); color: var(--text-primary); }
+
+    /* KDE Window */
+    .kde-window {
+      position: absolute; display: flex; flex-direction: column;
+      background: var(--bg-window);
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .kde-window.inactive {
+      border-color: var(--border-subtle);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .kde-titlebar {
+      height: 32px; background: var(--bg-header);
+      display: flex; align-items: center; padding: 0 8px; gap: 8px;
+      user-select: none; cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .kde-titlebar.btns-left { flex-direction: row-reverse; }
+    .kde-titlebar.btns-left .win-btns { flex-direction: row-reverse; }
+    .title-icon-slot {
+      width: 24px; height: 22px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .kde-window.inactive .kde-titlebar { background: var(--bg-header-inactive); }
+    .kde-title { flex: 1; text-align: center; font-size: 12px; font-weight: 500; color: var(--text-primary); }
+    .kde-window.inactive .kde-title { color: var(--text-disabled); font-weight: 400; }
+
+    /* Aurorae Minimal Geometric Titlebar Buttons */
+    .win-btns { display: flex; gap: 4px; }
+    .win-btn {
+      width: 24px; height: 22px;
+      border-radius: var(--r-sm);
+      border: var(--bw) solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid; place-items: center;
+      cursor: pointer;
+      transition: background 0.11s ease, border-color 0.11s ease, color 0.11s ease;
+    }
+    .kde-window.inactive .win-btn { color: var(--text-disabled); }
+    .win-btn:hover { background: var(--bg-hover); border-color: var(--border-outer); color: var(--text-primary); }
+    .win-btn:active { background: var(--accent-surface); border-color: var(--accent-border); color: var(--accent-primary); }
+    .win-btn.close:hover { background: var(--sem-negative-bg); border-color: var(--sem-negative); color: var(--sem-negative); }
+    .win-btn.close:active { background: var(--sem-negative); border-color: var(--sem-negative); color: #FFFFFF; }
+
+    /* Dolphin & Settings internals */
+    .dolphin-toolbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 12px 9px;
+      background: var(--bg-header);
+      border-bottom: var(--bw) solid var(--border-subtle);
+    }
+    .kde-window.inactive .dolphin-toolbar { background: var(--bg-header-inactive); }
+    .path-bar {
+      flex: 1; display: flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated);
+      border: var(--bw) solid var(--border-subtle);
+      border-radius: var(--r-sm);
+      padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--text-primary);
+    }
+    .dolphin-body { flex: 1; display: flex; min-height: 0; }
+    .dolphin-sidebar {
+      width: 170px; background: var(--bg-window);
+      padding: 12px 8px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .kde-window.inactive .dolphin-sidebar { background: var(--bg-window-alt); }
+    .side-heading {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      color: var(--text-disabled); padding: 4px 8px; letter-spacing: 0.05em;
+    }
+    .side-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+      border: var(--bw) solid transparent;
+      font-size: 12px; color: var(--text-secondary);
+      cursor: pointer; background: transparent; width: 100%; text-align: left;
+      transition: background 0.11s ease, border-color 0.11s ease, color 0.11s ease;
+    }
+    .side-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .side-item.active {
+      background: var(--accent-surface);
+      border-color: var(--accent-border);
+      color: var(--text-primary); font-weight: 600;
+    }
+    .kde-window.inactive .side-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .side-pill { width: 3px; height: 13px; border-radius: 2px; background: var(--border-outer); flex-shrink: 0; }
+    .side-item.active .side-pill { background: var(--accent-primary); }
+    .kde-window.inactive .side-item.active .side-pill { background: var(--text-disabled); }
+
+    .dolphin-main { flex: 1; background: var(--bg-view); display: flex; flex-direction: column; }
+    .kde-window.inactive .dolphin-main { background: var(--bg-view-alt); }
+    .folder-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; padding: 20px; align-content: start;
+    }
+    .folder-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 10px 8px; border-radius: var(--r-sm);
+      border: var(--bw) solid transparent;
+      cursor: pointer; color: var(--text-secondary); font-size: 11px;
+      transition: background 0.11s ease, border-color 0.11s ease, color 0.11s ease;
+    }
+    .folder-tile:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .folder-tile.selected {
+      background: var(--accent-surface);
+      border-color: var(--accent-border);
+      color: var(--text-primary); font-weight: 600;
+    }
+    .status-bar {
+      background: var(--bg-view-alt);
+      padding: 6px 14px; display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--text-secondary);
+    }
+
+    /* Popups & Kickoff */
+    .popup-card {
+      background: var(--bg-header);
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-md);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.52);
+    }
+    .kickoff {
+      position: absolute; left: 16px; bottom: 56px;
+      width: 520px; height: 460px;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--bg-window);
+    }
+    .kickoff-top {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; background: var(--bg-header);
+      border-bottom: var(--bw) solid var(--border-subtle);
+    }
+    .search-box {
+      flex: 1; display: flex; align-items: center; gap: 8px;
+      background: var(--bg-window);
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-sm);
+      padding: 0 10px;
+      transition: border-color 0.12s ease;
+    }
+    .search-box:focus-within { border-color: var(--accent-primary); }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text-primary); font-size: 12px; padding: 7px 0;
+    }
+    .search-box input::placeholder { color: var(--text-disabled); }
+
+    .app-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 12px 8px; border-radius: var(--r-sm);
+      background: var(--bg-elevated);
+      border: var(--bw) solid var(--border-subtle);
+      cursor: pointer; color: var(--text-primary);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .app-tile:hover { background: var(--bg-hover); border-color: var(--border-outer); }
+    .app-tile.selected { background: var(--accent-surface); border-color: var(--accent-border); }
+
+    /* Breeze-Native Form Controls (100% custom Alistair rendering, ZERO browser native widgets) */
+    .kde-input {
+      width: 100%;
+      background: var(--bg-window);
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-sm);
+      padding: 7px 10px;
+      color: var(--text-primary); font-size: 12px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .kde-input::placeholder { color: var(--text-disabled); }
+    .kde-input:hover { border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--border-outer)); }
+    .kde-input:focus, .kde-input.focused { border-color: var(--accent-primary); }
+    .kde-input.error { background: var(--sem-negative-bg); border-color: var(--sem-negative); color: var(--sem-negative); }
+
+    .kde-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--r-sm);
+      border: var(--bw) solid var(--border-outer);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .kde-btn:hover { background: var(--bg-hover); border-color: var(--accent-border); }
+    .kde-btn:active { background: var(--accent-surface); border-color: var(--accent-primary); }
+    .kde-btn.primary {
+      background: var(--accent-solid);
+      border-color: var(--accent-primary);
+      color: var(--text-on-accent); font-weight: 600;
+    }
+    .kde-btn.primary:hover { filter: brightness(1.08); }
+    .kde-btn.primary:active { filter: brightness(0.95); }
+    .kde-btn.destructive {
+      background: var(--sem-negative-bg);
+      border-color: var(--sem-negative);
+      color: var(--sem-negative);
+    }
+    .kde-btn.destructive:hover { background: color-mix(in srgb, var(--sem-negative) 22%, var(--sem-negative-bg)); }
+    .kde-btn.destructive:active { background: var(--sem-negative); color: #FFFFFF; }
+    .kde-btn:disabled {
+      background: var(--bg-window); border-color: var(--border-subtle);
+      color: var(--text-disabled); cursor: not-allowed; filter: none;
+    }
+
+    /* Custom Checkbox */
+    .kde-check-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-primary); cursor: pointer; user-select: none;
+    }
+    .kde-check {
+      width: 16px; height: 16px;
+      border-radius: var(--r-xs);
+      border: var(--bw) solid var(--border-outer);
+      background: var(--bg-window);
+      display: inline-grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .kde-check:hover { border-color: var(--accent-primary); }
+    .kde-check:checked {
+      background: var(--accent-solid);
+      border-color: var(--accent-primary);
+    }
+    .kde-check:checked::after {
+      content: "";
+      width: 9px; height: 5px;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+    .kde-check:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Custom Radio */
+    .kde-radio {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: var(--bw) solid var(--border-outer);
+      background: var(--bg-window);
+      display: inline-grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: border-color 0.12s ease;
+    }
+    .kde-radio:hover { border-color: var(--accent-primary); }
+    .kde-radio:checked { border-color: var(--accent-primary); background: var(--accent-surface); }
+    .kde-radio:checked::after {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-primary);
+    }
+
+    /* Custom Kirigami Toggle Switch */
+    .kde-switch {
+      position: relative; width: 36px; height: 20px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: var(--bw) solid var(--border-outer);
+      cursor: pointer; flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .kde-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .kde-switch:checked { background: var(--accent-solid); border-color: var(--accent-primary); }
+    .kde-switch:checked::after { transform: translateX(16px); background: #FFFFFF; }
+
+    /* Custom ComboBox / Dropdown */
+    .kde-combo { position: relative; width: 100%; }
+    .kde-combo-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: var(--r-sm);
+      background: var(--bg-elevated); border: var(--bw) solid var(--border-outer);
+      color: var(--text-primary); font-size: 12px; cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .kde-combo-trigger:hover { background: var(--bg-hover); border-color: var(--accent-border); }
+    .kde-combo-menu {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20;
+      background: var(--bg-header); border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-md); padding: 4px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.52);
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .kde-combo.open .kde-combo-menu { display: flex; }
+
+    /* Plasma TabBar */
+    .kde-tabs {
+      display: inline-flex; gap: 4px; padding: 4px 4px 0;
+      background: var(--bg-window); border: var(--bw) solid var(--border-subtle);
+      border-radius: var(--r-sm);
+    }
+    .kde-tab {
+      position: relative; border: none; background: transparent;
+      color: var(--text-secondary); font-size: 11px; font-weight: 500;
+      padding: 6px 12px 7px; border-radius: var(--r-xs) var(--r-xs) 0 0;
+      cursor: pointer; transition: background 0.12s ease, color 0.12s ease;
+    }
+    .kde-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .kde-tab.active { background: var(--bg-elevated); color: var(--text-primary); font-weight: 600; }
+    .kde-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: var(--accent-primary);
+    }
+
+    /* Quick Settings Toggles */
+    .qs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qs-toggle {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: var(--r-sm);
+      border: var(--bw) solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-size: 11px; font-weight: 500; text-align: left; cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .qs-toggle:hover { background: var(--bg-hover); border-color: var(--border-outer); color: var(--text-primary); }
+    .qs-toggle.on-accent { background: var(--accent-surface); border-color: var(--accent-border); color: var(--text-primary); }
+    .qs-toggle.on-positive { background: var(--sem-positive-bg); border-color: var(--sem-positive); color: var(--sem-positive); }
+    .qs-toggle.on-neutral { background: var(--sem-neutral-bg); border-color: var(--sem-neutral); color: var(--sem-neutral); }
+
+    /* Alistair Matte Slider (borderless handle, custom track) */
+    .range-slider {
+      width: 100%; height: 5px; border-radius: var(--r-xs);
+      background: linear-gradient(
+        to right,
+        var(--accent-primary) 0%,
+        var(--accent-primary) var(--val, 70%),
+        var(--bg-elevated) var(--val, 70%),
+        var(--bg-elevated) 100%
+      );
+      cursor: pointer;
+    }
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--text-primary); border: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .range-slider::-webkit-slider-thumb:hover { background: #FFFFFF; transform: scale(1.12); }
+    .range-slider:active::-webkit-slider-thumb { background: var(--accent-primary); transform: scale(1.15); }
+    .range-slider::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--text-primary); border: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .range-slider::-moz-range-thumb:hover { background: #FFFFFF; transform: scale(1.12); }
+
+    /* Kickoff Footer Buttons */
+    .power-btn {
+      border: var(--bw) solid transparent; background: transparent;
+      font-size: 11px; font-weight: 500; padding: 4px 9px;
+      border-radius: var(--r-sm); cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .power-btn.sleep { color: var(--text-secondary); }
+    .power-btn.sleep:hover { background: var(--bg-hover); border-color: var(--border-outer); color: var(--text-primary); }
+    .power-btn.sleep:active { background: var(--accent-surface); border-color: var(--accent-border); color: var(--text-primary); }
+    .power-btn.restart { color: var(--sem-neutral); }
+    .power-btn.restart:hover { background: var(--sem-neutral-bg); border-color: color-mix(in srgb, var(--sem-neutral) 55%, transparent); }
+    .power-btn.restart:active { background: color-mix(in srgb, var(--sem-neutral) 25%, var(--sem-neutral-bg)); border-color: var(--sem-neutral); }
+    .power-btn.shutdown { color: var(--sem-negative); }
+    .power-btn.shutdown:hover { background: var(--sem-negative-bg); border-color: color-mix(in srgb, var(--sem-negative) 55%, transparent); }
+    .power-btn.shutdown:active { background: var(--sem-negative); border-color: var(--sem-negative); color: #FFFFFF; }
+
+    /* Components & Tokens views */
+    .panel-grid {
+      width: 100%; max-width: 1280px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px;
+    }
+    .spec-card {
+      background: var(--bg-header);
+      border: var(--bw) solid var(--border-outer);
+      border-radius: var(--r-md);
+      padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .spec-title {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      color: var(--accent-primary); letter-spacing: 0.05em;
+    }
+    .nine-slice-grid {
+      display: grid; grid-template-columns: 92px 1fr 92px; gap: 4px;
+      font-family: var(--font-mono); font-size: 10px;
+    }
+    .ns-cell {
+      padding: 10px 6px; text-align: center; border-radius: var(--r-xs);
+      background: var(--bg-elevated); border: var(--bw) solid var(--border-subtle); color: var(--text-secondary);
+    }
+    .ns-cell.center {
+      background: var(--accent-surface); border-color: var(--accent-border);
+      color: var(--text-primary); font-weight: 700;
+    }
+    .token-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .token-table th {
+      text-align: left; padding: 8px 10px; font-family: var(--font-mono);
+      font-size: 10px; color: var(--text-disabled); border-bottom: 1px solid var(--border-subtle);
+    }
+    .token-table td {
+      padding: 7px 10px; border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 50%, transparent);
+    }
+    .swatch {
+      width: 24px; height: 18px; border-radius: 3px;
+      border: 1px solid var(--border-outer); display: inline-block; vertical-align: middle;
+    }
+    .mono { font-family: var(--font-mono); }
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">Alistair Design Studio</div>
+        <div class="brand-sub">100% Custom Alistair UI · Zero Native Browser Controls</div>
+      </div>
+    </div>
+
+    <div class="seg-group" id="flavorSwitch">
+      <button class="seg-btn active" data-flavor="graphite">Graphite · Purple</button>
+      <button class="seg-btn" data-flavor="moss">Moss · Deep Forest</button>
+    </div>
+
+    <div class="seg-group" id="viewSwitch">
+      <button class="seg-btn active" data-view="shell">1. Shell &amp; Launcher</button>
+      <button class="seg-btn" data-view="workspace">2. Workspace</button>
+      <button class="seg-btn" data-view="components">3. Components &amp; 9-Slice</button>
+      <button class="seg-btn" data-view="tokens">4. Tokens &amp; WCAG</button>
+    </div>
+
+    <div class="seg-group" id="panelSwitch">
+      <button class="seg-btn active" data-panel="docked">Docked</button>
+      <button class="seg-btn" data-panel="floating">Floating (6px)</button>
+    </div>
+
+    <div class="seg-group" id="btnSideSwitch" title="Test KDE Titlebar Button Side">
+      <button class="seg-btn active" data-side="right">Win Btns: Right</button>
+      <button class="seg-btn" data-side="left">Left</button>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="wcag-pill" id="wcagLive"></div>
+    <button class="kde-btn" id="toggleTweaker">Tune Tokens</button>
+  </header>
+
+  <div class="studio-body">
+    <main class="canvas-area">
+      <!-- VIEW 1: DESKTOP SHELL -->
+      <section class="desktop-stage" id="view-shell">
+        <!-- Notification Toast -->
+        <div class="popup-card" style="position:absolute; top:18px; right:18px; width:340px; padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:8px; height:8px; border-radius:50%; background:var(--sem-neutral); display:inline-block;"></span>
+            <strong style="font-size:12px;">Discover · System Updates Ready</strong>
+          </div>
+          <p style="font-size:11px; color:var(--text-secondary); line-height:1.45;">KDE Plasma 6.3.2 and 3 system packages are ready to install.</p>
+          <div style="display:flex; gap:8px;">
+            <button class="kde-btn primary" style="padding:5px 12px; font-size:11px;">Update Now</button>
+            <button class="kde-btn" style="padding:5px 12px; font-size:11px; color:var(--text-secondary);">Later</button>
+          </div>
+        </div>
+
+        <!-- Kickoff Launcher -->
+        <div class="popup-card kickoff">
+          <div class="kickoff-top">
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--accent-surface); border:1px solid var(--accent-border); display:grid; place-items:center; font-size:11px; font-weight:700; color:var(--accent-primary);">AF</div>
+            <div class="search-box">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20L16 16"/></svg>
+              <input id="kickoffSearch" placeholder="Search applications (try 'kon' or 'dol')..." />
+            </div>
+          </div>
+          <div style="flex:1; display:flex; min-height:0;">
+            <div id="kickoffCats" style="width:155px; background:var(--bg-window); padding:10px 8px; display:flex; flex-direction:column; gap:3px;">
+              <button class="side-item active" onclick="selectSide(this)"><span class="side-pill"></span>Favorites</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>All Apps</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Development</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Graphics</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Internet</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>System</button>
+            </div>
+            <div style="flex:1; background:var(--bg-view); padding:14px; display:flex; flex-direction:column; gap:12px;">
+              <div class="side-heading" style="padding:0;">PINNED FAVORITES</div>
+              <div id="kickoffGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;"></div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; padding:8px 12px; background:var(--bg-header); border-top:1px solid var(--border-subtle);">
+            <button class="power-btn sleep" style="color:var(--accent-primary); font-weight:600;">Applications</button>
+            <button class="power-btn sleep">Places</button>
+            <div class="spacer"></div>
+            <button class="power-btn sleep">Sleep</button>
+            <button class="power-btn restart">Restart</button>
+            <button class="power-btn shutdown">Shut Down</button>
+          </div>
+        </div>
+
+        <!-- Quick Settings Popup -->
+        <div class="popup-card" style="position:absolute; right:18px; bottom:56px; width:348px; padding:16px; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong style="font-size:13px;">Quick Settings</strong>
+            <span class="mono" style="font-size:11px; color:var(--sem-positive);">Battery 84%</span>
+          </div>
+          <div class="qs-grid">
+            <button class="qs-toggle on-positive" onclick="this.classList.toggle('on-positive')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55C8.5 9.15 15.5 9.15 19 12.55M8.5 16.05C10.5 14.1 13.5 14.1 15.5 16.05M12 19.5H12.01"/></svg>
+              Wi-Fi · Studio 5G
+            </button>
+            <button class="qs-toggle on-accent" onclick="this.classList.toggle('on-accent')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5L17.5 17.5L12 22V2L17.5 6.5L6.5 17.5"/></svg>
+              Bluetooth · On
+            </button>
+            <button class="qs-toggle on-neutral" onclick="this.classList.toggle('on-neutral')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+              Night Light · Warm
+            </button>
+            <button class="qs-toggle" onclick="this.classList.toggle('on-accent')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12H16"/></svg>
+              Do Not Disturb
+            </button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+              <span>Output Volume</span><span class="mono" id="volLabel" style="color:var(--text-primary);">72%</span>
+            </div>
+            <input class="range-slider" type="range" min="0" max="100" value="72" oninput="document.getElementById('volLabel').textContent=this.value+'%'" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+              <span>Display Brightness</span><span class="mono" id="briLabel" style="color:var(--text-primary);">86%</span>
+            </div>
+            <input class="range-slider" type="range" min="10" max="100" value="86" oninput="document.getElementById('briLabel').textContent=this.value+'%'" />
+          </div>
+        </div>
+
+        <div class="plasma-panel" data-plasma-panel></div>
+      </section>
+
+      <!-- VIEW 2: WORKSPACE -->
+      <section class="desktop-stage hidden-view" id="view-workspace">
+        <!-- System Settings Window (click to focus!) -->
+        <div class="kde-window inactive" id="winSettings" style="left:32px; top:28px; width:540px; height:380px; z-index:2;" onclick="focusWindow('winSettings')">
+          <div class="kde-titlebar" data-titlebar>
+            <span class="title-icon-slot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.9"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>
+            <div class="kde-title">Colors &amp; Themes — System Settings (Click to Focus)</div>
+            <div class="win-btns" data-win-btns></div>
+          </div>
+          <div class="dolphin-body" style="border-top:1px solid var(--border-subtle);">
+            <div class="dolphin-sidebar" style="width:162px;">
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Quick Settings</button>
+              <button class="side-item active" onclick="selectSide(this)"><span class="side-pill"></span>Colors &amp; Themes</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Wallpaper</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Window Behavior</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Text &amp; Fonts</button>
+            </div>
+            <div class="dolphin-main" style="padding:16px; gap:12px;">
+              <strong style="font-size:14px;">Global Theme</strong>
+              <p style="font-size:11px; color:var(--text-secondary); line-height:1.45;">Click either flavor card to switch live, or click window headers to compare Active vs. Inactive states.</p>
+              <div style="display:flex; gap:10px;">
+                <button class="app-tile" id="cardGraphite" style="flex:1; align-items:stretch; padding:10px;" onclick="event.stopPropagation(); setFlavor('graphite')">
+                  <div style="height:44px; border-radius:3px; background:#202026; border:1px solid #A680F7;"></div>
+                  <div style="font-size:11px; font-weight:600; text-align:left;">Alistair Graphite</div>
+                </button>
+                <button class="app-tile" id="cardMoss" style="flex:1; align-items:stretch; padding:10px;" onclick="event.stopPropagation(); setFlavor('moss')">
+                  <div style="height:44px; border-radius:3px; background:#212623; border:1px solid #66A36D;"></div>
+                  <div style="font-size:11px; font-weight:600; text-align:left;">Alistair Moss</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Dolphin Window -->
+        <div class="kde-window" id="winDolphin" style="right:36px; top:54px; width:690px; height:470px; z-index:4;" onclick="focusWindow('winDolphin')">
+          <div class="kde-titlebar" data-titlebar>
+            <span class="title-icon-slot" id="dolphinWinIcon"></span>
+            <div class="kde-title">Alistair — Dolphin</div>
+            <div class="win-btns" data-win-btns></div>
+          </div>
+          <div class="dolphin-toolbar">
+            <button class="kde-btn" style="padding:5px 7px;" title="Back">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18L9 12L15 6"/></svg>
+            </button>
+            <button class="kde-btn" style="padding:5px 7px;" title="Forward" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18L15 12L9 6"/></svg>
+            </button>
+            <div class="path-bar">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18L15 12L9 6"/></svg>
+              <span>Home</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18L15 12L9 6"/></svg>
+              <span>Documents</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18L15 12L9 6"/></svg>
+              <span>Alistair</span>
+            </div>
+            <button class="kde-btn" style="padding:5px 10px; font-size:11px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4V20"/></svg>
+              Split View
+            </button>
+          </div>
+          <div class="dolphin-body">
+            <div class="dolphin-sidebar" id="dolphinSidebar">
+              <div class="side-heading">PLACES</div>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Home</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Desktop</button>
+              <button class="side-item active" onclick="selectSide(this)"><span class="side-pill"></span>Documents</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Downloads</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Pictures</button>
+              <button class="side-item" onclick="selectSide(this)"><span class="side-pill"></span>Projects</button>
+              <div class="side-heading" style="margin-top:8px;">DEVICES</div>
+              <div style="padding:4px 8px;">
+                <div style="font-size:11px; color:var(--text-secondary); margin-bottom:5px;">NVMe Root</div>
+                <div style="height:4px; border-radius:2px; background:var(--bg-elevated); overflow:hidden;">
+                  <div style="width:66%; height:100%; background:var(--sem-positive);"></div>
+                </div>
+              </div>
+            </div>
+            <div class="dolphin-main">
+              <div class="folder-grid" id="dolphinGrid"></div>
+              <div class="status-bar">
+                <span id="dolphinStatus">6 folders, 2 files · tokens selected</span>
+                <span style="color:var(--sem-positive); font-weight:500;">184.2 GiB free</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Konsole Terminal (bound to tokens.terminal!) -->
+        <div class="kde-window" id="winKonsole" style="left:32px; bottom:58px; width:510px; height:246px; z-index:5; background:var(--term-bg);" onclick="focusWindow('winKonsole')">
+          <div class="kde-titlebar" data-titlebar>
+            <span class="title-icon-slot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--term-yellow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7L10 12L5 17M12 17H19"/></svg></span>
+            <div class="kde-title">Alistair : zsh — Konsole</div>
+            <div class="win-btns" data-win-btns></div>
+          </div>
+          <div class="mono" id="konsoleBody" style="flex:1; padding:12px 14px; font-size:11px; line-height:1.68; background:var(--term-bg); color:var(--term-fg); overflow:auto;"></div>
+        </div>
+
+        <div class="plasma-panel" data-plasma-panel></div>
+      </section>
+
+      <!-- VIEW 3: FULL COMPONENTS, AURORAE & 9-SLICE -->
+      <section class="panel-grid hidden-view" id="view-components">
+        <!-- 01 Buttons & Tabs -->
+        <div class="spec-card">
+          <div class="spec-title">01 · BREEZE-NATIVE BUTTONS &amp; PLASMA TABS</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="kde-btn primary">Apply Theme</button>
+            <button class="kde-btn">Cancel</button>
+            <button class="kde-btn destructive">Delete</button>
+            <button class="kde-btn" disabled>Disabled</button>
+          </div>
+          <div class="kde-tabs" id="demoTabs">
+            <button class="kde-tab active" onclick="selectTab(this)">General</button>
+            <button class="kde-tab" onclick="selectTab(this)">Appearance</button>
+            <button class="kde-tab" onclick="selectTab(this)">Shortcuts</button>
+            <button class="kde-tab" onclick="selectTab(this)">Advanced</button>
+          </div>
+          <div class="spec-title" style="margin-top:4px;">02 · TEXT INPUTS &amp; COMBOBOX</div>
+          <input class="kde-input" value="Default input with 1px crisp hairline" />
+          <input class="kde-input focused" value="/home/alistair/Documents|" />
+          <input class="kde-input error" value="Invalid path — negative semantic border" />
+          <div class="kde-combo" id="demoCombo">
+            <button class="kde-combo-trigger" type="button" onclick="this.parentElement.classList.toggle('open')">
+              <span id="comboValue">Application Style: Breeze (Native)</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9L12 15L18 9"/></svg>
+            </button>
+            <div class="kde-combo-menu">
+              <button class="side-item active" onclick="pickCombo(this, 'Application Style: Breeze (Native)')">Application Style: Breeze (Native)</button>
+              <button class="side-item" onclick="pickCombo(this, 'Window Decoration: Alistair Aurorae')">Window Decoration: Alistair Aurorae</button>
+              <button class="side-item" onclick="pickCombo(this, 'Plasma Style: Alistair (Breeze Fallback)')">Plasma Style: Alistair (Breeze Fallback)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Checkboxes, Radios, Switches, Sliders & Meters -->
+        <div class="spec-card">
+          <div class="spec-title">03 · CHECKBOXES, RADIOS, SWITCHES &amp; SLIDERS</div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <label class="kde-check-label"><input type="checkbox" class="kde-check" checked /> Checked</label>
+            <label class="kde-check-label"><input type="checkbox" class="kde-check" /> Unchecked</label>
+            <label class="kde-check-label" style="color:var(--text-disabled);"><input type="checkbox" class="kde-check" disabled /> Disabled</label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <label class="kde-check-label"><input type="radio" name="r1" class="kde-radio" checked /> Docked Panel</label>
+            <label class="kde-check-label"><input type="radio" name="r1" class="kde-radio" /> Floating Panel</label>
+            <label class="kde-check-label"><input type="checkbox" class="kde-switch" checked /> Matte Mode</label>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+              <span>Borderless Matte Slider</span><span class="mono" id="compSlVal" style="color:var(--text-primary);">68%</span>
+            </div>
+            <input class="range-slider" type="range" min="0" max="100" value="68" oninput="document.getElementById('compSlVal').textContent=this.value+'%'" />
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+            <div>
+              <div style="font-size:10px; color:var(--text-secondary); margin-bottom:4px;">Accent 72%</div>
+              <div style="height:5px; border-radius:var(--r-xs); background:var(--bg-elevated); overflow:hidden;"><div style="width:72%; height:100%; background:var(--accent-primary);"></div></div>
+            </div>
+            <div>
+              <div style="font-size:10px; color:var(--text-secondary); margin-bottom:4px;">Forest 60%</div>
+              <div style="height:5px; border-radius:var(--r-xs); background:var(--bg-elevated); overflow:hidden;"><div style="width:60%; height:100%; background:var(--sem-positive);"></div></div>
+            </div>
+            <div>
+              <div style="font-size:10px; color:var(--text-secondary); margin-bottom:4px;">Wheat 85%</div>
+              <div style="height:5px; border-radius:var(--r-xs); background:var(--bg-elevated); overflow:hidden;"><div style="width:85%; height:100%; background:var(--sem-neutral);"></div></div>
+            </div>
+          </div>
+
+          <div class="spec-title" style="margin-top:4px;">04 · AURORAE TITLEBAR GLYPHS (HOVER &amp; CLICK)</div>
+          <div id="auroraeShowcase" style="display:flex; gap:12px; flex-wrap:wrap; padding:10px 12px; border-radius:var(--r-sm); background:var(--bg-window); border:1px solid var(--border-subtle);"></div>
+        </div>
+
+        <!-- 05 Overlays & Dialogs -->
+        <div class="spec-card">
+          <div class="spec-title">05 · OVERLAYS (OSD · CONTEXT MENU · DIALOG · TOOLTIP)</div>
+          <div class="popup-card" style="padding:10px 14px; display:flex; align-items:center; gap:12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3V15H6L11 19V5ZM15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5M18.5 6C21 8.5 21 15.5 18.5 18"/></svg>
+            <input class="range-slider" type="range" min="0" max="100" value="74" oninput="document.getElementById('osdVal').textContent=this.value+'%'" />
+            <span class="mono" id="osdVal" style="font-size:12px; font-weight:700;">74%</span>
+          </div>
+          <div class="popup-card" style="padding:6px; display:flex; flex-direction:column; gap:2px;">
+            <button class="side-item" onclick="selectSide(this)"><span>Open in New Tab</span><span class="spacer"></span><span class="mono" style="font-size:10px; color:var(--text-disabled);">Ctrl+T</span></button>
+            <button class="side-item active" onclick="selectSide(this)"><span>Rename...</span><span class="spacer"></span><span class="mono" style="font-size:10px; color:var(--text-secondary);">F2</span></button>
+            <button class="side-item" onclick="selectSide(this)"><span>Copy Location</span><span class="spacer"></span><span class="mono" style="font-size:10px; color:var(--text-disabled);">Ctrl+C</span></button>
+            <div style="height:1px; background:var(--border-subtle); margin:3px 4px;"></div>
+            <button class="side-item" style="color:var(--sem-negative);" onclick="selectSide(this)"><span>Move to Trash</span><span class="spacer"></span><span class="mono" style="font-size:10px; color:var(--text-disabled);">Del</span></button>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div style="padding:6px 10px; border-radius:var(--r-sm); background:var(--bg-tooltip); border:1px solid var(--border-outer); font-size:11px;">Tooltip · Meta + Tab</div>
+            <span style="font-size:11px; color:var(--sem-link); text-decoration:underline; cursor:pointer;">Link Accent</span>
+            <span style="font-size:11px; color:var(--sem-visited); text-decoration:underline; cursor:pointer;">Visited Link</span>
+          </div>
+        </div>
+
+        <!-- 06 Confirmation Dialog & 9-Slice -->
+        <div class="spec-card">
+          <div class="spec-title">06 · CONFIRMATION DIALOG &amp; QTSVG 9-SLICE ANATOMY</div>
+          <div style="padding:14px 16px; border-radius:var(--r-md); background:var(--bg-window); border:1px solid var(--border-outer); display:flex; flex-direction:column; gap:10px;">
+            <strong style="font-size:13px;">Apply Alistair Global Theme?</strong>
+            <p style="font-size:11px; color:var(--text-secondary); line-height:1.45;">Updates Color Scheme, Plasma Style (with Breeze fallback), and Aurorae Window Decorations cleanly.</p>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="kde-btn" style="padding:5px 12px; font-size:11px;">Cancel</button>
+              <button class="kde-btn primary" style="padding:5px 12px; font-size:11px;">Apply Theme</button>
+            </div>
+          </div>
+          <div class="nine-slice-grid">
+            <div class="ns-cell">topleft<br/>6px</div>
+            <div class="ns-cell">top · 1px border</div>
+            <div class="ns-cell">topright<br/>6px</div>
+            <div class="ns-cell">left<br/>1px</div>
+            <div class="ns-cell center">center<br/>ColorScheme-Background</div>
+            <div class="ns-cell">right<br/>1px</div>
+            <div class="ns-cell">bottomleft</div>
+            <div class="ns-cell">bottom · 1px border</div>
+            <div class="ns-cell">bottomright</div>
+          </div>
+          <div class="mono" style="font-size:10px; color:var(--text-disabled);">
+            IDs: hint-{top,bottom,left,right}-margin · hint-tile-center · mask-* · Breeze Dark fallback
+          </div>
+        </div>
+
+        <!-- 07 Locked Alistair Brand Mark -->
+        <div class="spec-card" style="grid-column: 1 / -1;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div class="spec-title">07 · ALISTAIR BRAND MARK (LOCKED · HORNS &amp; HEX RING)</div>
+            <span class="mono" style="font-size:10px; color:var(--text-disabled);">src/logo/alistair-logo.svg · alistair-logo-moss.svg · alistair-logo-symbolic.svg</span>
+          </div>
+          <div id="logoShowcase"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TOKENS & WCAG AUDIT -->
+      <section class="spec-card hidden-view" id="view-tokens" style="width:100%; max-width:1280px;">
+        <div class="spec-title" id="tokenTableTitle">LOCKED COLOR &amp; GEOMETRY TOKENS</div>
+        <table class="token-table">
+          <thead>
+            <tr>
+              <th>Swatch</th>
+              <th>Token Path</th>
+              <th>Hex</th>
+              <th>Contrast vs View</th>
+              <th>KDE Plasma 6 Target</th>
+            </tr>
+          </thead>
+          <tbody id="tokenTableBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Collapsible Live Token Tweaker -->
+    <aside class="tweaker hidden" id="tweakerPanel">
+      <h3>Live Token Tweaker</h3>
+      <p style="font-size:11px; color:var(--text-secondary); line-height:1.45;">Adjust any color or radius live. Copy the updated JSON back into <code class="mono">tokens/tokens.json</code> and run <code class="mono">build/generate.py</code>.</p>
+      <div class="tw-group" id="twColors"></div>
+      <div class="tw-group">
+        <h3>Geometry (Minimal Rounding)</h3>
+        <label class="tw-row">
+          <span>Window / Popup Radius</span>
+          <span class="mono" id="rMdVal">6px</span>
+        </label>
+        <input class="range-slider" type="range" min="0" max="12" value="6" id="rMdSlider" />
+        <label class="tw-row">
+          <span>Control / Hover Radius</span>
+          <span class="mono" id="rSmVal">4px</span>
+        </label>
+        <input class="range-slider" type="range" min="0" max="10" value="4" id="rSmSlider" />
+      </div>
+      <div class="tw-actions">
+        <button class="kde-btn primary" style="flex:1;" id="copyJsonBtn">Copy tokens.json</button>
+        <button class="kde-btn" id="resetBtn">Reset</button>
+      </div>
+      <div id="copyStatus" class="mono" style="font-size:10px; color:var(--sem-positive); min-height:14px;"></div>
+    </aside>
+  </div>
+
+  <script src="./tokens-data.js"></script>
+  <script>
+    let DATA = structuredClone(window.ALISTAIR_TOKENS);
+    let ORIGINAL = structuredClone(window.ALISTAIR_TOKENS);
+    let currentFlavor = DATA.meta.primaryFlavor || "graphite";
+    let currentPanelMode = "docked";
+    let currentBtnSide = "right";
+
+    function alistairLogoSvg(accent, wheat, size = 48, mono = false) {
+      const ringCol = mono ? accent : wheat;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none">
+        <path d="M11 8C8 15 10.5 22 17 24.5L24 22L31 24.5C37.5 22 40 15 37 8C35.5 14 32 17.5 24 17.5C16 17.5 12.5 14 11 8Z" fill="${accent}"/>
+        <path d="M16 25.5L24 23L32 25.5L29 31.5H19L16 25.5Z" fill="${accent}" fill-opacity="0.86"/>
+        <path d="M18.5 31.5L16.5 36.5L20 40.5H28L31.5 36.5L29.5 31.5" stroke="${ringCol}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    if (location.protocol.startsWith("http")) {
+      fetch("../../tokens/tokens.json")
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (json) { DATA = structuredClone(json); ORIGINAL = structuredClone(json); renderAll(); }
+        }).catch(() => {});
+    }
+
+    const AURORAE_SVGS = {
+      min: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      max: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>',
+      restore: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="5.5" y="8.5" width="9" height="9" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 8.5V6.5C8.5 5.95 8.95 5.5 9.5 5.5H17.5C18.05 5.5 18.5 5.95 18.5 6.5V14.5C18.5 15.05 18.05 15.5 17.5 15.5H14.5" stroke="currentColor" stroke-width="1.6"/></svg>',
+      close: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      above: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 15L12 10L17 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    };
+
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "");
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    function lum(hex) {
+      return hexToRgb(hex).map(v => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      }).reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+    }
+    function ratio(a, b) {
+      const l1 = lum(a), l2 = lum(b);
+      return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 10) / 10;
+    }
+
+    function applyCssVars() {
+      const f = DATA.flavors[currentFlavor];
+      const c = f.colors;
+      const g = DATA.geometry;
+      const root = document.documentElement.style;
+      const map = {
+        "--bg-panel": c.surface.panel, "--bg-header": c.surface.header,
+        "--bg-header-inactive": c.surface.headerInactive, "--bg-window": c.surface.window,
+        "--bg-window-alt": c.surface.windowAlt, "--bg-view": c.surface.view,
+        "--bg-view-alt": c.surface.viewAlt, "--bg-elevated": c.surface.elevated,
+        "--bg-hover": c.surface.hover, "--bg-tooltip": c.surface.tooltip,
+        "--border-outer": c.border.outer, "--border-subtle": c.border.subtle,
+        "--text-primary": c.text.primary, "--text-secondary": c.text.secondary,
+        "--text-disabled": c.text.disabled, "--text-on-accent": c.text.onAccent,
+        "--accent-primary": c.accent.primary, "--accent-tab": c.accent.tab,
+        "--accent-solid": c.accent.solid, "--accent-surface": c.accent.surface,
+        "--accent-border": c.accent.border,
+        "--sem-positive": c.semantic.positive, "--sem-positive-bg": c.semantic.positiveBg,
+        "--sem-neutral": c.semantic.neutral, "--sem-neutral-bg": c.semantic.neutralBg,
+        "--sem-negative": c.semantic.negative, "--sem-negative-bg": c.semantic.negativeBg,
+        "--sem-link": c.semantic.link, "--sem-visited": c.semantic.visited,
+        "--wp-top": c.wallpaper.top, "--wp-bottom": c.wallpaper.bottom,
+        "--wp-glow1": c.wallpaper.glowPrimary, "--wp-glow2": c.wallpaper.glowSecondary,
+        "--term-bg": c.terminal.background, "--term-fg": c.terminal.foreground,
+        "--term-red": c.terminal.red, "--term-green": c.terminal.green,
+        "--term-yellow": c.terminal.yellow, "--term-blue": c.terminal.blue,
+        "--term-magenta": c.terminal.magenta, "--term-cyan": c.terminal.cyan,
+        "--r-xs": g.radius.xs + "px", "--r-sm": g.radius.sm + "px", "--r-md": g.radius.md + "px",
+      };
+      for (const [k, v] of Object.entries(map)) root.setProperty(k, v);
+
+      const pRatio = ratio(c.text.primary, c.surface.view);
+      const sRatio = ratio(c.text.secondary, c.surface.view);
+      const bRatio = ratio(c.text.onAccent, c.accent.solid);
+      document.getElementById("wcagLive").innerHTML =
+        `<span class="${pRatio >= 7 ? 'wcag-ok' : 'wcag-warn'}">Primary ${pRatio}:1</span>` +
+        `<span>·</span>` +
+        `<span class="${sRatio >= 7 ? 'wcag-ok' : 'wcag-warn'}">Unselected ${sRatio}:1</span>` +
+        `<span>·</span>` +
+        `<span class="${bRatio >= 4.5 ? 'wcag-ok' : 'wcag-warn'}">Btn ${bRatio}:1</span>`;
+
+      // Highlight active flavor card inside System Settings
+      const cg = document.getElementById("cardGraphite");
+      const cm = document.getElementById("cardMoss");
+      if (cg && cm) {
+        cg.classList.toggle("selected", currentFlavor === "graphite");
+        cm.classList.toggle("selected", currentFlavor === "moss");
+      }
+    }
+
+    function folderSvg(body, tab, size = 42) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><path d="M4 11C4 9.34 5.34 8 7 8H18.2C19.1 8 19.95 8.4 20.52 9.1L22.6 11.6C23.17 12.3 24.02 12.7 24.92 12.7H41C42.66 12.7 44 14.04 44 15.7V37C44 38.66 42.66 40 41 40H7C5.34 40 4 38.66 4 37V11Z" fill="${tab}"/><rect x="4" y="15" width="40" height="25" rx="3" fill="${body}"/><rect x="4" y="15" width="40" height="1.5" fill="#FFFFFF" fill-opacity="0.24"/></svg>`;
+    }
+
+    function renderWindowButtons() {
+      const html = `
+        <button class="win-btn" title="Minimize">${AURORAE_SVGS.min}</button>
+        <button class="win-btn" title="Maximize">${AURORAE_SVGS.max}</button>
+        <button class="win-btn close" title="Close">${AURORAE_SVGS.close}</button>`;
+      document.querySelectorAll("[data-win-btns]").forEach(el => { el.innerHTML = html; });
+
+      const showcase = [
+        ["Minimize", AURORAE_SVGS.min, ""],
+        ["Maximize", AURORAE_SVGS.max, ""],
+        ["Restore", AURORAE_SVGS.restore, ""],
+        ["Close", AURORAE_SVGS.close, "close"],
+        ["Keep Above", AURORAE_SVGS.above, ""],
+        ["Pin All", AURORAE_SVGS.pin, ""],
+      ];
+      document.getElementById("auroraeShowcase").innerHTML = showcase.map(([lbl, svg, cls]) => `
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <button class="win-btn ${cls}" title="${lbl}">${svg}</button>
+          <span style="font-size:10px; color:var(--text-secondary);">${lbl}</span>
+        </div>`).join("");
+    }
+
+    function renderPanels() {
+      const f = DATA.flavors[currentFlavor].colors;
+      const html = `
+        <button class="launcher-btn active" title="Alistair Kickoff Launcher">
+          ${alistairLogoSvg(f.accent.primary, f.semantic.neutral, 18, false)}
+        </button>
+        <div class="task-item active">${folderSvg(f.accent.primary, f.accent.tab, 15)} Dolphin</div>
+        <div class="task-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${f.semantic.neutral}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7L10 12L5 17M12 17H19"/></svg> Konsole</div>
+        <div class="task-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> System Settings</div>
+        <div class="task-item attention">Discover (3)</div>
+        <div class="spacer"></div>
+        <div class="tray">
+          <button class="tray-btn" title="Wi-Fi Connected" style="color:var(--sem-positive);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12.55C8.5 9.15 15.5 9.15 19 12.55M8.5 16.05C10.5 14.1 13.5 14.1 15.5 16.05M12 19.5H12.01"/></svg>
+          </button>
+          <button class="tray-btn" title="Volume 72%">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3V15H6L11 19V5ZM15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5"/></svg>
+          </button>
+          <button class="tray-btn" title="Battery 84%" style="color:var(--sem-neutral);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="16" height="10" rx="2"/><rect x="6" y="10" width="9" height="4" rx="1" fill="currentColor" stroke="none"/><path d="M21 10.5V13.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="tray-btn" style="color:var(--text-primary); font-weight:500;">Sat Dec 27 · 12:48</button>
+        </div>`;
+      document.querySelectorAll("[data-plasma-panel]").forEach(el => {
+        el.innerHTML = html;
+        el.classList.toggle("floating", currentPanelMode === "floating");
+      });
+    }
+
+    function renderKickoff(filter = "") {
+      const f = DATA.flavors[currentFlavor].colors;
+      const apps = [
+        ["Dolphin", f.accent.primary, true],
+        ["Konsole", f.semantic.neutral, false],
+        ["Kate", f.semantic.positive, false],
+        ["Settings", f.semantic.link, false],
+        ["Discover", f.accent.primary, false],
+        ["Spectacle", f.semantic.negative, false],
+      ].filter(([name]) => name.toLowerCase().includes(filter.toLowerCase()));
+      document.getElementById("kickoffGrid").innerHTML = apps.map(([name, col, sel]) => `
+        <button class="app-tile ${sel ? 'selected' : ''}" onclick="selectAppTile(this)">
+          <div class="mono" style="width:32px; height:32px; border-radius:var(--r-sm); display:grid; place-items:center; font-size:11px; font-weight:700; background:${col}33; border:1px solid ${col}aa;">${name.slice(0,2).toUpperCase()}</div>
+          <span style="font-size:11px; font-weight:${sel ? 600 : 500};">${name}</span>
+        </button>`).join("");
+    }
+
+    function renderDolphinAndKonsole() {
+      const fl = DATA.flavors[currentFlavor];
+      const f = fl.colors;
+      document.getElementById("dolphinWinIcon").innerHTML = folderSvg(f.accent.primary, f.accent.tab, 15);
+      const items = ["build", "dist", "docs", "src", "tokens", "vm", "PLAN.md", "BRIEF.md"];
+      document.getElementById("dolphinGrid").innerHTML = items.map(name => {
+        const sel = name === "tokens";
+        const isFile = name.endsWith(".md");
+        const icon = isFile
+          ? `<div class="mono" style="width:36px; height:42px; border-radius:var(--r-sm); background:var(--bg-elevated); border:1px solid var(--border-outer); display:grid; place-items:center; font-size:11px; font-weight:700; color:var(--sem-neutral);">MD</div>`
+          : folderSvg(f.accent.primary, f.accent.tab);
+        return `<div class="folder-tile ${sel ? 'selected' : ''}" onclick="selectFolder(this, '${name}')">${icon}<span>${name}</span></div>`;
+      }).join("");
+
+      const pRatio = ratio(f.text.primary, f.surface.view);
+      const sRatio = ratio(f.text.secondary, f.surface.view);
+      document.getElementById("konsoleBody").innerHTML = `
+        <div style="color:var(--term-magenta); font-weight:500;">alistair@plasma6 ~/Alistair $ python3 build/generate.py &amp;&amp; python3 build/validate.py</div>
+        <div style="color:var(--term-green);">✓ Built color-schemes/AlistairGraphite.colors &amp; AlistairMoss.colors</div>
+        <div style="color:var(--term-green);">✓ Built plasma/desktoptheme/alistair (Breeze Dark fallback, QtSvg-safe)</div>
+        <div style="color:var(--term-cyan);">✓ Built konsole/${fl.id}.colorscheme &amp; aurorae/themes/alistair</div>
+        <div style="color:var(--term-yellow);">• WCAG (${fl.shortName}): Primary ${pRatio}:1 AAA · Unselected ${sRatio}:1 AAA · 0 errors</div>
+        <div style="color:var(--term-fg);">alistair@plasma6 ~/Alistair $ ./vm/reload.sh <span style="background:var(--accent-primary); color:var(--term-bg); padding:0 3px;">_</span></div>`;
+    }
+
+    function renderTokenTable() {
+      const flavor = DATA.flavors[currentFlavor];
+      const c = flavor.colors;
+      document.getElementById("tokenTableTitle").textContent = `${flavor.name.toUpperCase()} — SEMANTIC TOKENS & LIVE WCAG CONTRAST`;
+      const rows = [
+        ["surface.panel", c.surface.panel, "Plasma Panel & Colors:Complementary"],
+        ["surface.header", c.surface.header, "Colors:Header + WM Active Titlebar"],
+        ["surface.headerInactive", c.surface.headerInactive, "Colors:Header][Inactive + WM Inactive"],
+        ["surface.window", c.surface.window, "Colors:Window BackgroundNormal"],
+        ["surface.view", c.surface.view, "Colors:View BackgroundNormal"],
+        ["surface.elevated", c.surface.elevated, "Colors:Button + Inputs + Popups"],
+        ["surface.hover", c.surface.hover, "Control Hover Surface"],
+        ["border.outer", c.border.outer, "1px Crisp Window / Popup / Panel Hairline"],
+        ["border.subtle", c.border.subtle, "1px Internal Dividers & Input Border"],
+        ["text.primary", c.text.primary, "ForegroundNormal (Primary Text)"],
+        ["text.secondary", c.text.secondary, "ForegroundInactive (Unselected & Metadata)"],
+        ["text.disabled", c.text.disabled, "Disabled Controls & Hints"],
+        ["accent.primary", c.accent.primary, "Primary Highlight / Folders / Active Bar"],
+        ["accent.solid", c.accent.solid, "Colors:Selection Solid Action Button"],
+        ["accent.surface", c.accent.surface, "Selected Row & Active Task Surface"],
+        ["accent.border", c.accent.border, "DecorationFocus & Selection Outline"],
+        ["semantic.positive", c.semantic.positive, "ForegroundPositive (Success / Mounted)"],
+        ["semantic.neutral", c.semantic.neutral, "ForegroundNeutral (Warning / Attention)"],
+        ["semantic.negative", c.semantic.negative, "ForegroundNegative (Error / Close Hover)"],
+        ["semantic.link", c.semantic.link, "ForegroundLink"],
+      ];
+      document.getElementById("tokenTableBody").innerHTML = rows.map(([path, hex, kde]) => {
+        const cr = ratio(hex, c.surface.view);
+        const badge = path.startsWith("text.") ? `<strong>${cr}:1</strong>` : `${cr}:1`;
+        return `<tr><td><span class="swatch" style="background:${hex};"></span></td><td class="mono">${path}</td><td class="mono" style="color:var(--text-secondary);">${hex}</td><td class="mono" style="color:var(--text-secondary);">${badge}</td><td style="color:var(--text-secondary);">${kde}</td></tr>`;
+      }).join("");
+    }
+
+    function renderTweaker() {
+      const c = DATA.flavors[currentFlavor].colors;
+      const fields = [
+        ["Panel BG", ["surface", "panel"]], ["Header / Titlebar", ["surface", "header"]],
+        ["Window / Sidebar", ["surface", "window"]], ["View Canvas", ["surface", "view"]],
+        ["1px Outer Border", ["border", "outer"]], ["Primary Text", ["text", "primary"]],
+        ["Unselected Text", ["text", "secondary"]], ["Primary Accent", ["accent", "primary"]],
+        ["Solid Action BG", ["accent", "solid"]], ["Selection Surface", ["accent", "surface"]],
+        ["Positive (Forest)", ["semantic", "positive"]], ["Neutral (Wheat)", ["semantic", "neutral"]],
+        ["Negative (Coral)", ["semantic", "negative"]],
+      ];
+      const host = document.getElementById("twColors");
+      host.innerHTML = fields.map(([label, [grp, key]]) => {
+        const val = c[grp][key];
+        return `<label class="tw-row"><span>${label}</span><span style="display:flex; align-items:center; gap:6px;"><span class="tw-hex" id="hex-${grp}-${key}">${val}</span><input type="color" value="${val}" data-grp="${grp}" data-key="${key}" /></span></label>`;
+      }).join("");
+      host.querySelectorAll('input[type="color"]').forEach(inp => {
+        inp.addEventListener("input", e => {
+          const { grp, key } = e.target.dataset;
+          const hex = e.target.value.toUpperCase();
+          DATA.flavors[currentFlavor].colors[grp][key] = hex;
+          document.getElementById(`hex-${grp}-${key}`).textContent = hex;
+          applyCssVars(); renderPanels(); renderKickoff(document.getElementById("kickoffSearch").value); renderDolphinAndKonsole(); renderTokenTable();
+        });
+      });
+      document.getElementById("rMdSlider").value = DATA.geometry.radius.md;
+      document.getElementById("rMdVal").textContent = DATA.geometry.radius.md + "px";
+      document.getElementById("rSmSlider").value = DATA.geometry.radius.sm;
+      document.getElementById("rSmVal").textContent = DATA.geometry.radius.sm + "px";
+    }
+
+    function syncSliderFill(el) {
+      const min = Number(el.min || 0), max = Number(el.max || 100), val = Number(el.value || 0);
+      el.style.setProperty("--val", (((val - min) / (max - min)) * 100) + "%");
+    }
+    function syncAllSliders() { document.querySelectorAll(".range-slider").forEach(syncSliderFill); }
+    document.querySelectorAll(".range-slider").forEach(el => el.addEventListener("input", () => syncSliderFill(el)));
+
+    function renderLogos() {
+      const f = DATA.flavors[currentFlavor].colors;
+      const host = document.getElementById("logoShowcase");
+      if (!host) return;
+      host.innerHTML = `
+        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:14px 16px; border-radius:var(--r-md); background:var(--bg-window); border:1px solid var(--border-subtle);">
+          <div style="width:72px; height:72px; border-radius:var(--r-md); background:var(--bg-panel); border:1px solid var(--border-outer); display:grid; place-items:center; flex-shrink:0;" title="Splash &amp; About Mark">
+            ${alistairLogoSvg(f.accent.primary, f.semantic.neutral, 52, false)}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:220px;">
+            <div style="font-size:13px; font-weight:600; color:var(--text-primary);">Horns &amp; Hex Ring</div>
+            <p style="font-size:11px; color:var(--text-secondary); line-height:1.45;">Locked brand mark inspired by classic Alistar's sweeping horns and angular nose ring. Auto-recolors across Graphite and Moss via Plasma <code class="mono">ColorScheme-Highlight</code> + <code class="mono">ColorScheme-NeutralText</code>.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+              <span style="width:32px; height:32px; border-radius:var(--r-sm); background:var(--bg-panel); border:1px solid var(--border-outer); display:grid; place-items:center;">${alistairLogoSvg(f.accent.primary, f.semantic.neutral, 18, false)}</span>
+              <span class="mono" style="font-size:9px; color:var(--text-disabled);">Kickoff 18px</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+              <span style="width:32px; height:32px; border-radius:var(--r-sm); background:var(--bg-panel); border:1px solid var(--border-outer); display:grid; place-items:center;">${alistairLogoSvg(f.text.primary, f.text.primary, 18, true)}</span>
+              <span class="mono" style="font-size:9px; color:var(--text-disabled);">Symbolic</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function applyBtnSide() {
+      document.querySelectorAll("[data-titlebar]").forEach(tb => {
+        tb.classList.toggle("btns-left", currentBtnSide === "left");
+      });
+    }
+
+    function renderAll() {
+      applyCssVars();
+      renderWindowButtons();
+      applyBtnSide();
+      renderLogos();
+      renderPanels();
+      renderKickoff(document.getElementById("kickoffSearch").value || "");
+      renderDolphinAndKonsole();
+      renderTokenTable();
+      renderTweaker();
+      syncAllSliders();
+    }
+
+    window.setFlavor = (flavorKey) => {
+      currentFlavor = flavorKey;
+      document.querySelectorAll("#flavorSwitch .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.flavor === flavorKey));
+      renderAll();
+    };
+    window.focusWindow = (id) => {
+      ["winSettings", "winDolphin", "winKonsole"].forEach(wId => {
+        const el = document.getElementById(wId);
+        const active = wId === id;
+        el.classList.toggle("inactive", !active);
+        el.style.zIndex = active ? 10 : (wId === "winSettings" ? 2 : 5);
+      });
+    };
+    window.selectSide = (el) => {
+      el.parentElement.querySelectorAll(".side-item").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+    };
+    window.selectAppTile = (el) => {
+      el.parentElement.querySelectorAll(".app-tile").forEach(i => i.classList.remove("selected"));
+      el.classList.add("selected");
+    };
+    window.selectTab = (el) => {
+      el.parentElement.querySelectorAll(".kde-tab").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+    };
+    window.pickCombo = (el, label) => {
+      selectSide(el);
+      document.getElementById("comboValue").textContent = label;
+      document.getElementById("demoCombo").classList.remove("open");
+    };
+    window.selectFolder = (el, name) => {
+      el.parentElement.querySelectorAll(".folder-tile").forEach(i => i.classList.remove("selected"));
+      el.classList.add("selected");
+      document.getElementById("dolphinStatus").textContent = `6 folders, 2 files · ${name} selected`;
+    };
+
+    document.querySelectorAll("#flavorSwitch .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => setFlavor(btn.dataset.flavor));
+    });
+    document.querySelectorAll("#viewSwitch .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#viewSwitch .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["shell", "workspace", "components", "tokens"].forEach(v => {
+          document.getElementById("view-" + v).classList.toggle("hidden-view", v !== btn.dataset.view);
+        });
+      });
+    });
+    document.querySelectorAll("#panelSwitch .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#panelSwitch .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPanelMode = btn.dataset.panel;
+        renderPanels();
+      });
+    });
+    document.querySelectorAll("#btnSideSwitch .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#btnSideSwitch .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBtnSide = btn.dataset.side;
+        applyBtnSide();
+      });
+    });
+
+    document.getElementById("kickoffSearch").addEventListener("input", e => renderKickoff(e.target.value));
+    document.getElementById("toggleTweaker").addEventListener("click", () => document.getElementById("tweakerPanel").classList.toggle("hidden"));
+    document.getElementById("rMdSlider").addEventListener("input", e => { DATA.geometry.radius.md = Number(e.target.value); document.getElementById("rMdVal").textContent = e.target.value + "px"; applyCssVars(); });
+    document.getElementById("rSmSlider").addEventListener("input", e => { DATA.geometry.radius.sm = Number(e.target.value); document.getElementById("rSmVal").textContent = e.target.value + "px"; applyCssVars(); });
+    document.getElementById("resetBtn").addEventListener("click", () => { DATA = structuredClone(ORIGINAL); renderAll(); document.getElementById("copyStatus").textContent = "Reset to locked tokens.json"; });
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(DATA, null, 2)); document.getElementById("copyStatus").textContent = "✓ Copied updated tokens.json to clipboard!"; }
+      catch { document.getElementById("copyStatus").textContent = "Clipboard blocked — copy JSON.stringify(DATA, null, 2) in DevTools"; }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

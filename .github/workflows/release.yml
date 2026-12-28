@@ -1,0 +1,46 @@
+name: Build, Validate & Release Alistair
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build & validate Alistair theme packages
+        run: |
+          python3 build/generate.py
+          python3 build/validate.py
+
+      - name: Package release & KDE Store archives
+        run: python3 build/package_release.py
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: alistair-release-archives
+          path: release/
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/alistair-kde-*.tar.gz
+            release/kde-store/*.tar.gz

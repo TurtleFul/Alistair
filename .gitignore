@@ -1,0 +1,23 @@
+# Compiled KDE packages & release tarballs (regenerated via build/generate.py & build/package_release.py)
+dist/
+release/
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Temporary exports / VM artifacts
+*.iso
+*.qcow2
+*.utm
+tmp/
