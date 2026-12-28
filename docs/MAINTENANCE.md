@@ -73,9 +73,12 @@ Whenever a new Plasma minor/major release lands (e.g., Plasma 6.9, 6.10, or 7.0)
 3. *(Or release locally from terminal:)* bump `meta.version` in `tokens/tokens.json`, commit to `main`, and run `git tag v0.2.0 && git push origin main --tags`.
 
 ### Updating KDE Store (`store.kde.org`)
-OpenDesktop / Pling does not currently provide an official public CI upload API, so there are two clean workflows:
-- **Zero-touch latest downloads (`Add URL`):** Because every GitHub Release publishes stable asset filenames under `https://github.com/andrifann/Alistair/releases/latest/download/<archive>.tar.gz`, linking those permanent URLs in each product's **Files → Add URL** modal automatically serves the newest GitHub Release to fresh installs without re-uploading files.
-- **Triggering System Settings "Update available" notifications:** When you want existing KDE Store users to see an update badge in **System Settings → Get New...**, upload only the changed tarball(s) from the GitHub Release (or bump the product version on `opendesktop.org/u/TurtleFul/products`). Thanks to Alistair's modular split, if you only tweaked colors you only need to touch `alistair-color-schemes.tar.gz` (`p/2385623`).
+OpenDesktop / Pling does not currently provide an official public CI upload API, and its **"Add URL"** (`file/link/`) option is **omitted from KDE's OCS v1 API (`api.kde-look.org`)** — meaning KDE Plasma's **Get New...** (KNewStuff) installer requires direct file uploads (`downloadway1 = 1` with an MD5 hash).
+
+Because GitHub Actions automatically builds and attaches all 15 modular `.tar.gz` archives to each GitHub Release, updating KDE Store is quick and selective:
+- Download only the sub-package archive(s) that changed from the GitHub Release (e.g. if you only tweaked colors, you only need `alistair-color-schemes.tar.gz` for `p/2385623`).
+- Upload the new `.tar.gz` via **Add File(s)** on [opendesktop.org/u/TurtleFul/products](https://www.opendesktop.org/u/TurtleFul/products) and remove the old file (remember to keep **`Plasma 5, Plasma 6`** selected under `Plasma Versions` on **Alistair Plasma Style**, `p/2385626`).
+- Uploading a new file + bumping the version on OpenDesktop also triggers System Settings' **"Update available"** badge for existing KDE Store users.
 
 ### KDE Store Product Registry
 All 15 product IDs are tracked in `tokens/tokens.json` (`meta.kdeStore`), and `build/emit_global_theme.py` automatically wires the 5 core `X-KPackage-Dependencies` (`kns://...`) into both Global Themes.
