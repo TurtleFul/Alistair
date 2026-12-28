@@ -1,37 +1,54 @@
-# Alistair — Modern Matte KDE Plasma 6 Theme
+<p align="center">
+  <img src="src/logo/alistair-logo.svg" alt="Alistair logo" width="84" />
+</p>
 
-**Alistair** is a cohesive, token-driven **KDE Plasma 6** theme family built for crisp readability, minimal rounding, zero missing UI elements, and effortless long-term maintenance.
+<h1 align="center">Alistair</h1>
 
-It ships in two curated matte dark flavors compiled from a single canonical design token file ([tokens/tokens.json](tokens/tokens.json)):
+<p align="center">
+  A modern, matte dark theme suite for <strong>KDE Plasma 6</strong> built for crisp readability, minimal rounding, and full cross-desktop consistency.
+</p>
 
-- **Alistair Graphite** *(Primary)* — Cast-free neutral matte charcoal (`#141417` → `#27272E`) with amethyst purple highlights (`#A680F7` / `#5B3FA6`), forest green positive states, and warm wheat accents.
-- **Alistair Moss** *(Flavor)* — Warm earthy matte forest charcoal (`#151816` → `#282E2A`) with deep pine accents (`#66A36D` / `#3A6942`), muted moss-eucalyptus folders (`#518472`), and warm wheat highlights.
+---
+
+## Flavors
+
+Alistair ships in two curated matte dark flavors:
+
+- **Alistair Graphite** *(Primary)* — Cast-free neutral matte charcoal with amethyst purple highlights, forest green positive states, and warm wheat accents.
+- **Alistair Moss** *(Flavor)* — Warm earthy matte forest charcoal with deep pine accents, muted moss folders, and warm wheat highlights.
+
+---
+
+## Screenshots
+
+### Alistair Graphite
+![Alistair Graphite Desktop](docs/screenshots/graphite.png)
+
+### Alistair Moss
+![Alistair Moss Desktop](docs/screenshots/moss.png)
 
 ---
 
 ## What's Included
 
-### Core KDE Plasma 6 Suite (100% self-contained for KDE Store)
-- **Global Themes (`Plasma/LookAndFeel`):** `org.alistair.graphite` & `org.alistair.moss` with desktop previews and custom QML Splash Screens featuring the **Horns & Hex Ring** emblem.
-- **Plasma 6 Color Schemes:** Full WCAG AAA primary/secondary text contrast (`12.2–15.5:1` primary, `8.7–9.6:1` secondary) across QtWidgets, Kirigami, and Breeze.
-- **Plasma 6 Desktop Style (`alistair`):** 21 QtSvg-safe dynamic `ColorScheme-*` SVGs (docked & floating panels, Kickoff, OSD, tooltips, borderless matte sliders, scrollbars, tabs) with `fallback-theme=breeze-dark` so future Plasma widgets never break.
-- **Symmetric Aurorae Window Decorations:** Shadow-free crisp `1px` outer hairlines, `6px` rounded top corners, subtle `3px` bottom corners, flush `0px` maximized edges, and full Left/Right titlebar button symmetry across all 9 KWin buttons.
-- **Self-Contained Icon Overlays (`Alistair-Graphite`, `Alistair-Moss`):** Inherit `Papirus-Dark` while providing flavor-matched scalable Kickoff logos, Dolphin app icons, and 40+ folder icons with zero install-time scripts.
-- **Custom Matte Wallpapers:** Banding-free 1920×1080 dark geometric wallpapers for both flavors.
-- **SDDM Qt6 Login Themes:** Minimal matte login screen with live clock, password focus ring, session switcher, and color-accented power actions.
-
-### App & Developer Ecosystem
-- **Application Style:** Native **Breeze** (zero missing widgets or Qt ABI breakage) + lightweight **GTK3 & GTK4 / Libadwaita** parity CSS.
-- **Konsole & Yakuake:** Matching `.colorscheme`, `.profile` (wired into Global Theme defaults), and native Yakuake skins.
-- **Kate / KWrite / KDevelop:** Native `KSyntaxHighlighting` `.theme` files.
-- **Terminal & Multiplexer Extras:** Ready-to-use themes for **Ghostty**, **Kitty**, **Alacritty**, and **Tmux**.
+- **Global Themes (`Plasma/LookAndFeel`)** — `Alistair Graphite` and `Alistair Moss`
+- **Color Schemes** — High-contrast matte dark palettes for Qt, Kirigami, and Breeze
+- **Plasma Style** — Docked & floating panels, Kickoff, tooltips, OSD, notifications, sliders, and scrollbars (with `Breeze Dark` fallback so new Plasma widgets never look broken)
+- **Window Decorations (Aurorae)** — Crisp `1px` matte borders, `6px` rounded top corners, subtle `3px` bottom corners, flush maximized edges, and full Left/Right titlebar button symmetry
+- **Icon Overlays** — Flavor-matched Kickoff launcher emblem, Dolphin app icon, and folder icons inheriting `Papirus-Dark`
+- **Wallpapers** — Matching 1920×1080 dark matte geometric wallpapers for both flavors
+- **Splash Screens** — Minimal QML boot splash featuring the Alistair emblem
+- **SDDM Login Themes** — Qt6 / Plasma 6 login screens for Graphite and Moss
+- **GTK3 & GTK4 / Libadwaita** — Matching colors and minimal corner rounding for GTK apps
+- **Terminal & Editor Themes** — **Konsole** (color schemes & profiles), **Yakuake** skins, **Kate / KWrite** syntax themes, plus **Ghostty**, **Kitty**, **Alacritty**, and **Tmux**
 
 ---
 
-## Quick Installation (Linux / KDE Plasma 6)
+## Installation
 
-### Prerequisites
-Install the companion `Papirus-Dark` icon theme (inherited by `Alistair-Graphite` / `Alistair-Moss`):
+### 1. Install the companion icon theme (`Papirus-Dark`)
+
+Alistair's icon overlays inherit `Papirus-Dark` for application and system icons:
 
 ```bash
 # Fedora
@@ -44,50 +61,52 @@ sudo pacman -S papirus-icon-theme
 sudo apt install papirus-icon-theme
 ```
 
-### Install Everything (`install.sh`)
-```bash
-# Build from tokens/tokens.json (optional if using a release tarball)
-python3 build/generate.py
+### 2. Install Alistair
 
-# Install both flavors locally (~/.local/share + app extras) and apply Graphite
+#### Option A — From GitHub (full suite, including SDDM, GTK & terminal extras)
+
+```bash
+git clone https://github.com/andrifann/Alistair.git
+cd Alistair
+
+# Install both flavors locally and apply Alistair Graphite
 ./install.sh --apply
 
-# Or install a single flavor, or include the Qt6 SDDM login themes:
+# Or apply Alistair Moss directly
 ./install.sh --flavor=moss --apply
+
+# Optionally install the Qt6 SDDM login themes too (requires sudo)
 ./install.sh --sddm
 ```
 
 Then open **System Settings → Colors & Themes → Global Theme** to switch freely between **Alistair Graphite** and **Alistair Moss**.
 
-### Activating Terminal Extras
-- **Ghostty:** Add `theme = alistair-graphite` (or `alistair-moss`) to `~/.config/ghostty/config`
-- **Kitty:** Add `include ~/.config/kitty/themes/alistair-graphite.conf` to `~/.config/kitty/kitty.conf`
-- **Alacritty:** Add `general.import = ["~/.config/alacritty/themes/alistair-graphite.toml"]` to `~/.config/alacritty/alacritty.toml`
-- **Tmux:** Add `source-file ~/.config/tmux/themes/alistair-graphite.conf` to `~/.tmux.conf`
-- **Kate / KWrite:** Select **Alistair Graphite** or **Alistair Moss** under **Settings → Color Themes**
+#### Option B — From KDE Store
+
+Open **System Settings → Colors & Themes → Global Theme → Get New...**, search for **Alistair Graphite** or **Alistair Moss**, and click **Install**.
+
+### 3. Activating Terminal & Editor Extras
+
+After installing with `./install.sh`:
+
+- **Konsole:** Switches automatically with your Global Theme.
+- **Kate / KWrite:** Select **Alistair Graphite** or **Alistair Moss** under **Settings → Color Themes**.
+- **Ghostty:** Add `theme = alistair-graphite` (or `alistair-moss`) to `~/.config/ghostty/config`.
+- **Kitty:** Add `include ~/.config/kitty/themes/alistair-graphite.conf` to `~/.config/kitty/kitty.conf`.
+- **Alacritty:** Add `general.import = ["~/.config/alacritty/themes/alistair-graphite.toml"]` to `~/.config/alacritty/alacritty.toml`.
+- **Tmux:** Add `source-file ~/.config/tmux/themes/alistair-graphite.conf` to `~/.tmux.conf`.
 
 ### Uninstall
+
 ```bash
-./uninstall.sh          # local install
+./uninstall.sh
+# Or if installed system-wide:
 sudo ./uninstall.sh --system
 ```
 
 ---
 
-## Development & Packaging
+## License & Credits
 
-- **Design Tokens:** Edit [tokens/tokens.json](tokens/tokens.json) (documented in [tokens/schema.md](tokens/schema.md)).
-- **Compile & Validate:**
-  ```bash
-  python3 build/generate.py && python3 build/validate.py
-  ```
-- **Local Design Studio:** Open `docs/preview/index.html` in any browser to inspect every component & token live.
-- **Live Plasma 6 VM Loop:** See [docs/DEV_SETUP.md](docs/DEV_SETUP.md) (`./vm/sync-and-reload.sh [graphite|moss]`).
-- **Release & KDE Store Tarballs:**
-  ```bash
-  python3 build/package_release.py
-  ```
-- **Long-Term Maintenance & Plasma Upgrades:** See [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
-
-## License
-Released under **GPL-3.0-or-later** (compatible with KDE Plasma and `Papirus-Dark`).
+- **Alistair** is licensed under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)).
+- Companion system icons are inherited from [Papirus Icon Theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (`GPL-3.0`) and KDE's **Breeze** (`GPL-2.0+` / `LGPL-3.0+`).
