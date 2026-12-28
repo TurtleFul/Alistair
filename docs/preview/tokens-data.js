@@ -26,11 +26,13 @@ window.ALISTAIR_TOKENS = {
       "plasmaStyle": "2385626",
       "flavors": {
         "graphite": {
+          "globalTheme": "2385637",
           "aurorae": "2385632",
           "icons": "2385625",
           "wallpaper": "2385628"
         },
         "moss": {
+          "globalTheme": "2385638",
           "aurorae": "2385633",
           "icons": "2385627",
           "wallpaper": "2385629"
