@@ -66,7 +66,7 @@ sudo apt install papirus-icon-theme
 #### Option A — From GitHub (full suite, including SDDM, GTK & terminal extras)
 
 ```bash
-git clone https://github.com/andrifann/Alistair.git
+git clone https://github.com/TurtleFul/Alistair.git
 cd Alistair
 
 # Install both flavors locally and apply Alistair Graphite

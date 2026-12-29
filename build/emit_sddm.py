@@ -555,7 +555,7 @@ def emit_sddm_themes(tokens: dict[str, Any], dist_dir: Path, root_dir: Path) -> 
                 f"License={meta['license']}",
                 "Type=sddm-theme",
                 f"Version={meta['version']}",
-                "Website=https://github.com/andrifann/Alistair",
+                "Website=https://github.com/TurtleFul/Alistair",
                 "Screenshot=preview.png",
                 "MainScript=Main.qml",
                 "ConfigFile=theme.conf",

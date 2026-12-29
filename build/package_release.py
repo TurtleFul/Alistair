@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKENS_PATH = ROOT / "tokens" / "tokens.json"
 DIST_DIR = ROOT / "dist"
 RELEASE_DIR = ROOT / "release"
-GITHUB_REPO = "andrifann/Alistair"
+GITHUB_REPO = "TurtleFul/Alistair"
 
 
 def _make_tarball(out_path: Path, entries: list[tuple[Path, str]]) -> Path:

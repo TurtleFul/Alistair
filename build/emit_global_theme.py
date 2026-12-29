@@ -739,7 +739,7 @@ def emit_global_themes(tokens: dict[str, Any], dist_dir: Path, root_dir: Path) -
                 "Name": name,
                 "ServiceTypes": ["Plasma/LookAndFeel"],
                 "Version": version,
-                "Website": "https://github.com/andrifann/Alistair",
+                "Website": "https://github.com/TurtleFul/Alistair",
             },
             "X-Plasma-APIVersion": "2",
         }
